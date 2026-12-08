@@ -61,7 +61,10 @@
     "@babel/core": "^7.29.7",
     "qs": "^6.16.0",
     "@humanfs/node": "^0.16.8",
-    "glob": "^14.0.2",
+    "glob": {
+      ".": "^14.0.2",
+      "minimatch": "^11.0.10"
+    },
     "js-yaml": "^4.3.2",
     "flatted": "^3.4.4",
     "picomatch": "^4.0.5",
@@ -72,10 +75,11 @@
     "ws": "^8.21.3",
     "yaml": "^2.9.0",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.10"
     },
     "test-exclude": {
-      "minimatch": "^11.0.1"
-    }
+      "minimatch": "^11.0.10"
+    },
+    "cross-spawn": "^7.1.0"
   }
 }
