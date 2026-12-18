@@ -222,6 +222,16 @@ namespace DocumentAtom.Core.TypeDetection
         /// XML.
         /// </summary>
         [EnumMember(Value = "Xml")]
-        Xml
+        Xml,
+        /// <summary>
+        /// EML, email message in Internet Message Format.
+        /// </summary>
+        [EnumMember(Value = "Eml")]
+        Eml,
+        /// <summary>
+        /// MSG, Microsoft Outlook message.
+        /// </summary>
+        [EnumMember(Value = "Msg")]
+        Msg
     }
 }

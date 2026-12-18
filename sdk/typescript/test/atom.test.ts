@@ -34,6 +34,33 @@ describe('ExtractAtom', () => {
     });
   });
 
+  describe.each(['email', 'epub', 'odp', 'ods', 'odt'] as const)('%s method', (method) => {
+    it('should extract atoms successfully', async () => {
+      const result = await extractAtom[method](mockFileBinary, { IncludeComments: false }, new AbortController());
+      expect(result).toEqual(mockAtomResponse);
+    });
+
+    it('should throw error for null fileBinary', async () => {
+      await expect(extractAtom[method](null as any)).rejects.toThrow(
+        'ArgumentNullException: fileBinary is null or empty'
+      );
+    });
+  });
+
+  describe('metadata method', () => {
+    it('should read metadata successfully', async () => {
+      const result = await extractAtom.metadata(Buffer.from('Plans'));
+      expect(result.Type.Type).toBe('Eml');
+      expect(result.Title).toBe('Plans');
+    });
+
+    it('should throw error for null fileBinary', async () => {
+      await expect(extractAtom.metadata(null as any)).rejects.toThrow(
+        'ArgumentNullException: fileBinary is null or empty'
+      );
+    });
+  });
+
   describe('excel method', () => {
     it('should extract atoms from Excel file successfully', async () => {
       const cancellationToken = new AbortController();

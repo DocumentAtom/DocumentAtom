@@ -114,6 +114,17 @@ Process various document types and extract atoms:
 - **Word**: `extract_word(file_input, filename=None)`
 - **XML**: `extract_xml(file_input, filename=None)`
 
+Email, EPUB, and OpenDocument files, and document metadata, are available from the resource classes:
+
+```python
+from document_atom_sdk import AtomExtraction, Metadata, configure
+
+configure(endpoint="http://localhost:8000")
+atoms = AtomExtraction.extract_atoms_email("message.eml")  # also _epub, _odt, _ods, and _odp
+metadata = Metadata.read("document.docx")
+print(metadata.title, metadata.author)
+```
+
 **Note**: `file_input` can be a file path (str), bytes, or file-like object (BinaryIO/BytesIO). When using bytes or file-like objects, provide the `filename` parameter.
 
 #### Example: Processing Multiple Document Types

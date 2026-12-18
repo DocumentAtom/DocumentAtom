@@ -1,6 +1,6 @@
 import SdkBase from '../base/SdkBase';
 import { SdkConfiguration } from '../base/SdkConfiguration';
-import { ApiProcessorSettings, ExtractAtomResponse } from '../types';
+import { ApiProcessorSettings, DocumentMetadata, ExtractAtomResponse } from '../types';
 export default class ExtractAtom extends SdkBase {
     constructor(config: SdkConfiguration);
     /**
@@ -107,6 +107,53 @@ export default class ExtractAtom extends SdkBase {
      * @returns {Promise<ExtractAtomResponse>} The atoms extracted from the XML file.
      */
     xml(fileBinary: Buffer | File, settings?: ApiProcessorSettings, cancellationToken?: AbortController): Promise<ExtractAtomResponse>;
+    /**
+     * Extracts the atoms from an email message (EML or MSG), including its attachments.
+     * @param {Buffer} fileBinary - The binary of the file.
+     * @param {ApiProcessorSettings} [settings] - Optional processor settings.
+     * @param {AbortController} [cancellationToken] - The cancellation token.
+     * @returns {Promise<ExtractAtomResponse>} The atoms extracted from the file.
+     */
+    email(fileBinary: Buffer | File, settings?: ApiProcessorSettings, cancellationToken?: AbortController): Promise<ExtractAtomResponse>;
+    /**
+     * Extracts the atoms from an EPUB publication.
+     * @param {Buffer} fileBinary - The binary of the file.
+     * @param {ApiProcessorSettings} [settings] - Optional processor settings.
+     * @param {AbortController} [cancellationToken] - The cancellation token.
+     * @returns {Promise<ExtractAtomResponse>} The atoms extracted from the file.
+     */
+    epub(fileBinary: Buffer | File, settings?: ApiProcessorSettings, cancellationToken?: AbortController): Promise<ExtractAtomResponse>;
+    /**
+     * Extracts the atoms from an OpenDocument presentation.
+     * @param {Buffer} fileBinary - The binary of the file.
+     * @param {ApiProcessorSettings} [settings] - Optional processor settings.
+     * @param {AbortController} [cancellationToken] - The cancellation token.
+     * @returns {Promise<ExtractAtomResponse>} The atoms extracted from the file.
+     */
+    odp(fileBinary: Buffer | File, settings?: ApiProcessorSettings, cancellationToken?: AbortController): Promise<ExtractAtomResponse>;
+    /**
+     * Extracts the atoms from an OpenDocument spreadsheet.
+     * @param {Buffer} fileBinary - The binary of the file.
+     * @param {ApiProcessorSettings} [settings] - Optional processor settings.
+     * @param {AbortController} [cancellationToken] - The cancellation token.
+     * @returns {Promise<ExtractAtomResponse>} The atoms extracted from the file.
+     */
+    ods(fileBinary: Buffer | File, settings?: ApiProcessorSettings, cancellationToken?: AbortController): Promise<ExtractAtomResponse>;
+    /**
+     * Extracts the atoms from an OpenDocument text document.
+     * @param {Buffer} fileBinary - The binary of the file.
+     * @param {ApiProcessorSettings} [settings] - Optional processor settings.
+     * @param {AbortController} [cancellationToken] - The cancellation token.
+     * @returns {Promise<ExtractAtomResponse>} The atoms extracted from the file.
+     */
+    odt(fileBinary: Buffer | File, settings?: ApiProcessorSettings, cancellationToken?: AbortController): Promise<ExtractAtomResponse>;
+    /**
+     * Detects the type of a document and reads its metadata, such as title, author, and dates.
+     * @param {Buffer} fileBinary - The binary of the file.
+     * @param {AbortController} [cancellationToken] - The cancellation token.
+     * @returns {Promise<DocumentMetadata>} The metadata of the document.
+     */
+    metadata(fileBinary: Buffer | File, cancellationToken?: AbortController): Promise<DocumentMetadata>;
     private toBase64;
     private buildAtomRequest;
     private postAtomRequest;

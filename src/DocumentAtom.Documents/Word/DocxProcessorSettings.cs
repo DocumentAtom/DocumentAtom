@@ -17,6 +17,27 @@
         /// </summary>
         public bool BuildHierarchy { get; set; } = true;
 
+        /// <summary>
+        /// Enable or disable extraction of comments.
+        /// When true, comments are returned after the document body with Origin set to Comment.
+        /// Default is true.
+        /// </summary>
+        public bool IncludeComments { get; set; } = true;
+
+        /// <summary>
+        /// Enable or disable extraction of footnotes.
+        /// When true, footnotes are returned after the document body with Origin set to Footnote.
+        /// Default is true.
+        /// </summary>
+        public bool IncludeFootnotes { get; set; } = true;
+
+        /// <summary>
+        /// Enable or disable extraction of endnotes.
+        /// When true, endnotes are returned after the document body with Origin set to Endnote.
+        /// Default is true.
+        /// </summary>
+        public bool IncludeEndnotes { get; set; } = true;
+
         #endregion
 
         #region Private-Members

@@ -12,7 +12,8 @@
         /// <summary>
         /// Tesseract data directory (the tessdata folder).
         /// On Windows, the folder is usually in C:\Program Files\Tesseract-OCR\tessdata or C:\Program Files(x86)\Tesseract-OCR\tessdata.
-        /// On Ubuntu, the folder is usually in /usr/share/tesseract-ocr/4.00/tessdata or /usr/local/share/tessdata.
+        /// On Ubuntu, the folder is usually in /usr/share/tesseract-ocr/5/tessdata, /usr/share/tesseract-ocr/4.00/tessdata, or /usr/local/share/tessdata.
+        /// The default is C:\Program Files\Tesseract-OCR\tessdata on Windows, and the first of the usual folders that exists on other platforms.
         /// On Mac, the folder is usually in /usr/local/share/tessdata or /opt/homebrew/share/tessdata.
         /// </summary>
         public string TesseractDataDirectory
@@ -31,6 +32,8 @@
 
         /// <summary>
         /// Tesseract trained language file, i.e. {language}.traineddata in the tessdata folder.
+        /// Several languages can be combined using a plus sign, for example eng+deu.
+        /// Default value is eng.
         /// </summary>
         public string TesseractLanguage
         {
@@ -227,7 +230,7 @@
 
         #region Private-Members
 
-        private string _TesseractDataDirectory = @"C:\Program Files\Tesseract-OCR\tessdata";
+        private string _TesseractDataDirectory = GetDefaultDataDirectory();
         private string _TesseractLanguage = "eng";
         private int _LineThreshold { get; set; } = 5;
         private int _ParagraphThreshold { get; set; } = 30;
@@ -268,6 +271,23 @@
         #endregion
 
         #region Private-Methods
+
+        private static string GetDefaultDataDirectory()
+        {
+            string windows = @"C:\Program Files\Tesseract-OCR\tessdata";
+            if (OperatingSystem.IsWindows()) return windows;
+
+            string[] directories = new string[]
+            {
+                "/usr/share/tesseract-ocr/5/tessdata",
+                "/usr/share/tesseract-ocr/4.00/tessdata",
+                "/usr/share/tessdata",
+                "/usr/local/share/tessdata",
+                "/opt/homebrew/share/tessdata"
+            };
+
+            return Array.Find(directories, Directory.Exists) ?? windows;
+        }
 
         #endregion
     }

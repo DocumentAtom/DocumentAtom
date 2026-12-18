@@ -49,9 +49,41 @@ export interface ApiProcessorSettings {
   RootElementName?: string;
   IncludeAttributes?: boolean;
   IncludeComments?: boolean;
+  IncludeFootnotes?: boolean;
+  IncludeEndnotes?: boolean;
+  IncludeSpeakerNotes?: boolean;
+  IncludeAttachments?: boolean;
+  MaxAttachmentDepth?: number;
+  MaxAttachmentCount?: number;
+  MaxAttachmentBytes?: number;
+  TesseractLanguage?: string;
   SheetNames?: string[];
   IncludeFormulas?: boolean;
   IncludeHiddenSheets?: boolean;
+}
+
+export type AtomOriginEnum =
+  | 'Body'
+  | 'Notes'
+  | 'Comment'
+  | 'Footnote'
+  | 'Endnote'
+  | 'MessageHeader'
+  | 'Attachment';
+
+export interface DocumentMetadata {
+  Type: TypeDetectionResponse;
+  Title?: string | null;
+  Author?: string | null;
+  LastModifiedBy?: string | null;
+  Subject?: string | null;
+  Description?: string | null;
+  Keywords?: string | null;
+  Language?: string | null;
+  Application?: string | null;
+  Created?: string | null;
+  Modified?: string | null;
+  Properties: Record<string, string>;
 }
 
 export interface AtomRequest {
@@ -78,6 +110,17 @@ export interface Atom {
   SHA256Hash: string;
   Formatting: string;
   Text: string;
+  Title?: string;
+  Subtitle?: string;
+  SheetName?: string;
+  CellIdentifier?: string;
+  PageNumber?: number;
+  Origin?: AtomOriginEnum;
+  Author?: string;
+  Created?: string;
+  ReferenceGUID?: string;
+  ReferenceText?: string;
+  SourceName?: string;
   HeaderLevel?: number;
   Quarks?: Quark[];
   Chunks?: Chunk[];
@@ -95,6 +138,12 @@ export interface Quark {
   Formatting: string;
   Text: string;
   Table?: any;
+  Origin?: AtomOriginEnum;
+  Author?: string;
+  Created?: string;
+  ReferenceGUID?: string;
+  ReferenceText?: string;
+  SourceName?: string;
   HeaderLevel?: number;
   Quarks?: any[];
 }

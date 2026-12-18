@@ -78,7 +78,7 @@ class AtomExtraction(AtomExtractableAPIResource):
 
         Args:
             file_input: File path (str), bytes, or file-like object (BinaryIO/BytesIO)
-            format_type: Format type (csv, excel, html, json, markdown, ocr, pdf, png, powerpoint, rtf, text, word, xml)
+            format_type: Format type (csv, email, epub, excel, html, json, markdown, ocr, odp, ods, odt, pdf, png, powerpoint, rtf, text, word, xml)
             settings: Optional processor settings (dict or ApiProcessorSettingsModel)
             filename: Optional filename (required if file_input is bytes or file-like object without a name)
 
@@ -229,4 +229,59 @@ class AtomExtraction(AtomExtractableAPIResource):
     ) -> List[AtomModel]:
         """Extract atoms from an XML file."""
         result = super().extract_atoms_xml(file_input, settings=settings, filename=filename)
+        return cls._parse_atoms(result)
+
+    @classmethod
+    def extract_atoms_email(
+        cls,
+        file_input: Union[str, bytes, BinaryIO, io.BytesIO],
+        settings: Optional[Any] = None,
+        filename: Optional[str] = None,
+    ) -> List[AtomModel]:
+        """Extract atoms from an email message (EML or MSG), including its attachments."""
+        result = super().extract_atoms_email(file_input, settings=settings, filename=filename)
+        return cls._parse_atoms(result)
+
+    @classmethod
+    def extract_atoms_epub(
+        cls,
+        file_input: Union[str, bytes, BinaryIO, io.BytesIO],
+        settings: Optional[Any] = None,
+        filename: Optional[str] = None,
+    ) -> List[AtomModel]:
+        """Extract atoms from an EPUB publication."""
+        result = super().extract_atoms_epub(file_input, settings=settings, filename=filename)
+        return cls._parse_atoms(result)
+
+    @classmethod
+    def extract_atoms_odp(
+        cls,
+        file_input: Union[str, bytes, BinaryIO, io.BytesIO],
+        settings: Optional[Any] = None,
+        filename: Optional[str] = None,
+    ) -> List[AtomModel]:
+        """Extract atoms from an OpenDocument presentation."""
+        result = super().extract_atoms_odp(file_input, settings=settings, filename=filename)
+        return cls._parse_atoms(result)
+
+    @classmethod
+    def extract_atoms_ods(
+        cls,
+        file_input: Union[str, bytes, BinaryIO, io.BytesIO],
+        settings: Optional[Any] = None,
+        filename: Optional[str] = None,
+    ) -> List[AtomModel]:
+        """Extract atoms from an OpenDocument spreadsheet."""
+        result = super().extract_atoms_ods(file_input, settings=settings, filename=filename)
+        return cls._parse_atoms(result)
+
+    @classmethod
+    def extract_atoms_odt(
+        cls,
+        file_input: Union[str, bytes, BinaryIO, io.BytesIO],
+        settings: Optional[Any] = None,
+        filename: Optional[str] = None,
+    ) -> List[AtomModel]:
+        """Extract atoms from an OpenDocument text document."""
+        result = super().extract_atoms_odt(file_input, settings=settings, filename=filename)
         return cls._parse_atoms(result)

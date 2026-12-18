@@ -9,7 +9,7 @@
 		<DocumentationFile>DocumentAtom.Documents.xml</DocumentationFile>
 		<Description>Document format processors for DocumentAtom including Word, Excel, PowerPoint, PDF, images, and OCR. DocumentAtom provides a light, fast library for breaking input documents into constituent parts (atoms), useful for AI, machine learning, processing, analytics, and general analysis.</Description>
 		<PackageTags>semantic cell chunk text processing extract extraction doc docx xlsx pptx png pdf rtf image ocr ai llm rag parse parsing parser word excel powerpoint</PackageTags>
-		<PackageReleaseNotes>v3.3.0 - Aligned with the 3.3.0 release (dependency refresh; MCP server tool names now use underscores)</PackageReleaseNotes>
+		<PackageReleaseNotes>v3.4.0 - Email (EML, MSG), EPUB, and OpenDocument extraction; speaker notes; Word comments, footnotes, and endnotes; document metadata; OCR language selection</PackageReleaseNotes>
 		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -46,11 +46,18 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\DocumentAtom.Core\DocumentAtom.Core.csproj" />
+		<ProjectReference Include="..\DocumentAtom.Text\DocumentAtom.Text.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="DocumentAtom.Server" />
+		<InternalsVisibleTo Include="DocumentAtom.Testing.Shared" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Tesseract" Version="5.2.0" />
 		<PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
+		<PackageReference Include="MimeKit.Core" Version="5.1.1" />
 		<PackageReference Include="PdfPig" Version="0.1.16" />
 		<PackageReference Include="Tabula" Version="1.0.1" />
 	</ItemGroup>

@@ -280,6 +280,65 @@ def generate_pptx():
     print(f"  Created {path} ({os.path.getsize(path)} bytes)")
 
 
+def write_archive(filename, mimetype, entries):
+    """Write an archive whose first entry is an uncompressed mimetype, as EPUB and OpenDocument require."""
+    path = os.path.join(OUTDIR, filename)
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("mimetype", mimetype, zipfile.ZIP_STORED)
+        for name, content in entries.items():
+            zf.writestr(name, content)
+    print(f"  Created {path} ({os.path.getsize(path)} bytes)")
+
+
+def generate_opendocument(extension, kind, body):
+    """Generate a minimal OpenDocument file."""
+    prefix = "urn:oasis:names:tc:opendocument:xmlns:"
+    namespaces = " ".join(
+        f'xmlns:{name}="{prefix}{uri}:1.0"'
+        for name, uri in [("office", "office"), ("text", "text"), ("table", "table"), ("draw", "drawing"),
+                          ("presentation", "presentation"), ("meta", "meta")]
+    ) + ' xmlns:dc="http://purl.org/dc/elements/1.1/"'
+    mimetype = "application/vnd.oasis.opendocument." + kind
+    write_archive("sample." + extension, mimetype, {
+        "content.xml": f"<office:document-content {namespaces}><office:body><office:{kind}>{body}</office:{kind}></office:body></office:document-content>",
+        "meta.xml": f"<office:document-meta {namespaces}><office:meta><dc:title>DocumentAtom SDK Test</dc:title></office:meta></office:document-meta>",
+        "META-INF/manifest.xml": '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0">'
+                                 f'<manifest:file-entry manifest:full-path="/" manifest:media-type="{mimetype}"/></manifest:manifest>',
+    })
+
+
+def generate_epub():
+    """Generate a minimal EPUB."""
+    write_archive("sample.epub", "application/epub+zip", {
+        "META-INF/container.xml": '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles>'
+                                  '<rootfile full-path="book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+        "book.opf": '<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
+                    '<dc:title>DocumentAtom SDK Test</dc:title></metadata><manifest><item id="a" href="a.xhtml" media-type="application/xhtml+xml"/>'
+                    '</manifest><spine><itemref idref="a"/></spine></package>',
+        "a.xhtml": '<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>Chapter</h1><p>This is a sample EPUB for testing the DocumentAtom SDK.</p></body></html>',
+    })
+
+
+def generate_eml():
+    """Generate an email message with an attachment."""
+    from email.message import EmailMessage
+    message = EmailMessage()
+    message["Subject"] = "DocumentAtom SDK Test"
+    message["From"] = "Alice <alice@example.com>"
+    message["To"] = "Bob <bob@example.com>"
+    message["Date"] = "Fri, 02 Jan 2026 10:00:00 +0000"
+    message["Message-ID"] = "<sample@example.com>"
+    message.set_content("This is a sample message for testing the DocumentAtom SDK.")
+    message.add_attachment("Attached text.", filename="note.txt")
+    message.set_boundary("documentatom")
+    path = os.path.join(OUTDIR, "sample.eml")
+    with open(path, "wb") as f:
+        f.write(message.as_bytes())
+    print(f"  Created {path} ({os.path.getsize(path)} bytes)")
+
+
+# sample.msg is written by the MSG fixture in src/Test.Shared/Fixtures.cs
+
 if __name__ == "__main__":
     print("Generating binary test fixtures...")
     generate_png()
@@ -288,4 +347,12 @@ if __name__ == "__main__":
     generate_docx()
     generate_xlsx()
     generate_pptx()
+    generate_eml()
+    generate_epub()
+    cell = '<table:table-cell office:value-type="string"><text:p>{}</text:p></table:table-cell>'
+    generate_opendocument("odt", "text", '<text:h text:outline-level="1">Heading</text:h><text:p>This is a sample document for testing the DocumentAtom SDK.</text:p>')
+    generate_opendocument("ods", "spreadsheet", '<table:table table:name="Sheet1">' + "".join(
+        "<table:table-row>" + "".join(cell.format(v) for v in row) + "</table:table-row>" for row in [("Name", "City"), ("Ann", "Oslo")]) + "</table:table>")
+    generate_opendocument("odp", "presentation", '<draw:page><draw:frame presentation:class="outline"><draw:text-box><text:p>This is a sample slide.</text:p></draw:text-box></draw:frame>'
+                          '<presentation:notes><draw:frame presentation:class="notes"><draw:text-box><text:p>These are notes.</text:p></draw:text-box></draw:frame></presentation:notes></draw:page>')
     print("Done!")

@@ -117,6 +117,37 @@ namespace DocumentAtom.DataIngestion.Metadata
                 metadata[AtomMetadataKeys.AtomColumns] = atom.Columns.Value;
             }
 
+            // Origin
+            if (atom.Origin.HasValue)
+            {
+                metadata[AtomMetadataKeys.AtomOrigin] = atom.Origin.Value.ToString();
+            }
+
+            if (!string.IsNullOrEmpty(atom.Author))
+            {
+                metadata[AtomMetadataKeys.AtomAuthor] = atom.Author;
+            }
+
+            if (atom.Created.HasValue)
+            {
+                metadata[AtomMetadataKeys.AtomCreated] = atom.Created.Value.ToString("O");
+            }
+
+            if (atom.ReferenceGUID.HasValue)
+            {
+                metadata[AtomMetadataKeys.AtomReferenceGuid] = atom.ReferenceGUID.Value.ToString();
+            }
+
+            if (!string.IsNullOrEmpty(atom.ReferenceText))
+            {
+                metadata[AtomMetadataKeys.AtomReferenceText] = atom.ReferenceText;
+            }
+
+            if (!string.IsNullOrEmpty(atom.SourceName))
+            {
+                metadata[AtomMetadataKeys.AtomSourceName] = atom.SourceName;
+            }
+
             // Quark information
             bool hasQuarks = atom.Quarks != null && atom.Quarks.Count > 0;
             metadata[AtomMetadataKeys.AtomHasQuarks] = hasQuarks;

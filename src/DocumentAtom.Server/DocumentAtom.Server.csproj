@@ -18,6 +18,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="DocumentAtom.Testing.Shared" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<None Update="assets\icon.ico">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>

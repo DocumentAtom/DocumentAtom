@@ -207,6 +207,40 @@ namespace DocumentAtom.DataIngestion.Metadata
 
         #endregion
 
+        #region Origin-Keys
+
+        /// <summary>
+        /// Part of the document from which the atom was extracted.
+        /// </summary>
+        public const string AtomOrigin = "atom:origin";
+
+        /// <summary>
+        /// Author of the atom, such as the author of a comment.
+        /// </summary>
+        public const string AtomAuthor = "atom:author";
+
+        /// <summary>
+        /// Time at which the atom was created, such as the time of a comment.
+        /// </summary>
+        public const string AtomCreated = "atom:created";
+
+        /// <summary>
+        /// GUID of the atom to which the atom refers.
+        /// </summary>
+        public const string AtomReferenceGuid = "atom:reference_guid";
+
+        /// <summary>
+        /// Text to which the atom refers.
+        /// </summary>
+        public const string AtomReferenceText = "atom:reference_text";
+
+        /// <summary>
+        /// Name of the attachment from which the atom was extracted.
+        /// </summary>
+        public const string AtomSourceName = "atom:source_name";
+
+        #endregion
+
         #region Hierarchy-Keys
 
         /// <summary>

@@ -59,6 +59,39 @@
 			]
 		},
 		{
+			"name": "Metadata",
+			"item": [
+				{
+					"name": "Read document metadata",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"Data\": \"{{base64_data}}\"\n}"
+						},
+						"url": {
+							"raw": "{{protocol}}://{{hostname}}:{{port}}/metadata",
+							"protocol": "{{protocol}}",
+							"host": [
+								"{{hostname}}"
+							],
+							"port": "{{port}}",
+							"path": [
+								"metadata"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
 			"name": "Atom Extraction",
 			"item": [
 				{
@@ -85,6 +118,64 @@
 							"path": [
 								"atom",
 								"csv"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Extract atoms (Email)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"Settings\": null,\n  \"Data\": \"{{base64_data}}\"\n}"
+						},
+						"url": {
+							"raw": "{{protocol}}://{{hostname}}:{{port}}/atom/email",
+							"protocol": "{{protocol}}",
+							"host": [
+								"{{hostname}}"
+							],
+							"port": "{{port}}",
+							"path": [
+								"atom",
+								"email"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Extract atoms (EPUB)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"Settings\": null,\n  \"Data\": \"{{base64_data}}\"\n}"
+						},
+						"url": {
+							"raw": "{{protocol}}://{{hostname}}:{{port}}/atom/epub",
+							"protocol": "{{protocol}}",
+							"host": [
+								"{{hostname}}"
+							],
+							"port": "{{port}}",
+							"path": [
+								"atom",
+								"epub"
 							]
 						}
 					},
@@ -230,6 +321,93 @@
 							"path": [
 								"atom",
 								"ocr"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Extract atoms (ODP)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"Settings\": null,\n  \"Data\": \"{{base64_data}}\"\n}"
+						},
+						"url": {
+							"raw": "{{protocol}}://{{hostname}}:{{port}}/atom/odp",
+							"protocol": "{{protocol}}",
+							"host": [
+								"{{hostname}}"
+							],
+							"port": "{{port}}",
+							"path": [
+								"atom",
+								"odp"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Extract atoms (ODS)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"Settings\": null,\n  \"Data\": \"{{base64_data}}\"\n}"
+						},
+						"url": {
+							"raw": "{{protocol}}://{{hostname}}:{{port}}/atom/ods",
+							"protocol": "{{protocol}}",
+							"host": [
+								"{{hostname}}"
+							],
+							"port": "{{port}}",
+							"path": [
+								"atom",
+								"ods"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Extract atoms (ODT)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"Settings\": null,\n  \"Data\": \"{{base64_data}}\"\n}"
+						},
+						"url": {
+							"raw": "{{protocol}}://{{hostname}}:{{port}}/atom/odt",
+							"protocol": "{{protocol}}",
+							"host": [
+								"{{hostname}}"
+							],
+							"port": "{{port}}",
+							"path": [
+								"atom",
+								"odt"
 							]
 						}
 					},
@@ -578,6 +756,93 @@
 							"path": [
 								"atom",
 								"text"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Extract atoms (Email) with attachment limits",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"Settings\": {\n    \"IncludeAttachments\": true,\n    \"MaxAttachmentDepth\": 1,\n    \"MaxAttachmentCount\": 10,\n    \"MaxAttachmentBytes\": 10485760\n  },\n  \"Data\": \"{{base64_data}}\"\n}"
+						},
+						"url": {
+							"raw": "{{protocol}}://{{hostname}}:{{port}}/atom/email",
+							"protocol": "{{protocol}}",
+							"host": [
+								"{{hostname}}"
+							],
+							"port": "{{port}}",
+							"path": [
+								"atom",
+								"email"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Extract atoms (OCR) with languages",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"Settings\": {\n    \"TesseractLanguage\": \"eng+deu\"\n  },\n  \"Data\": \"{{base64_data}}\"\n}"
+						},
+						"url": {
+							"raw": "{{protocol}}://{{hostname}}:{{port}}/atom/ocr",
+							"protocol": "{{protocol}}",
+							"host": [
+								"{{hostname}}"
+							],
+							"port": "{{port}}",
+							"path": [
+								"atom",
+								"ocr"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Extract atoms (Word) without annotations",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"Settings\": {\n    \"IncludeComments\": false,\n    \"IncludeFootnotes\": false,\n    \"IncludeEndnotes\": false\n  },\n  \"Data\": \"{{base64_data}}\"\n}"
+						},
+						"url": {
+							"raw": "{{protocol}}://{{hostname}}:{{port}}/atom/word",
+							"protocol": "{{protocol}}",
+							"host": [
+								"{{hostname}}"
+							],
+							"port": "{{port}}",
+							"path": [
+								"atom",
+								"word"
 							]
 						}
 					},

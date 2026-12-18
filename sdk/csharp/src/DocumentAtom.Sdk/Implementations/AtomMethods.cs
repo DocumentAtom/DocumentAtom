@@ -172,6 +172,36 @@ namespace DocumentAtom.Sdk.Implementations
             return await PostAtomRequest("/atom/xml", data, settings, cancellationToken).ConfigureAwait(false);
         }
 
+        /// <inheritdoc />
+        public async Task<List<Atom>?> ProcessEmail(byte[] data, ApiProcessorSettings? settings = null, CancellationToken cancellationToken = default)
+        {
+            return await PostAtomRequest("/atom/email", data, settings, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
+        public async Task<List<Atom>?> ProcessEpub(byte[] data, ApiProcessorSettings? settings = null, CancellationToken cancellationToken = default)
+        {
+            return await PostAtomRequest("/atom/epub", data, settings, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
+        public async Task<List<Atom>?> ProcessOdp(byte[] data, ApiProcessorSettings? settings = null, CancellationToken cancellationToken = default)
+        {
+            return await PostAtomRequest("/atom/odp", data, settings, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
+        public async Task<List<Atom>?> ProcessOds(byte[] data, ApiProcessorSettings? settings = null, CancellationToken cancellationToken = default)
+        {
+            return await PostAtomRequest("/atom/ods", data, settings, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
+        public async Task<List<Atom>?> ProcessOdt(byte[] data, ApiProcessorSettings? settings = null, CancellationToken cancellationToken = default)
+        {
+            return await PostAtomRequest("/atom/odt", data, settings, cancellationToken).ConfigureAwait(false);
+        }
+
         #endregion
 
         #region Private-Methods

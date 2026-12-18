@@ -94,22 +94,16 @@
         /// For MacOS, the folder is generally /usr/local/share/tessdata or /opt/local/share/tessdata.
         /// For Linux, the folder is generally /usr/share/tessdata or /usr/local/share/tessdata.
         /// </param>
-        /// <param name="languageFile">The default language file to use.  Defaults to eng.  This file, with extension .traineddata, must exist in the data directory.</param>
+        /// <param name="languageFile">The language to use.  Defaults to eng.  Several languages can be combined using a plus sign, for example eng+deu.
+        /// For each language, a file with extension .traineddata must exist in the data directory.</param>
+        /// <exception cref="ArgumentException">Thrown when the language is malformed.</exception>
+        /// <exception cref="FileNotFoundException">Thrown when a language file does not exist.  The message names the file.</exception>
         public ImageContentExtractor(string tessdataPath, string languageFile = "eng")
         {
             if (String.IsNullOrEmpty(tessdataPath)) throw new ArgumentNullException(nameof(tessdataPath));
             if (String.IsNullOrEmpty(languageFile)) throw new ArgumentNullException(nameof(languageFile));
 
-            string dirPath = Path.GetFullPath(tessdataPath);
-            string fullFile = Path.Join(dirPath, (languageFile + ".traineddata"));
-
-            if (!Directory.Exists(dirPath)) throw new DirectoryNotFoundException("The specified tessdata directory does not exist.");
-            if (!File.Exists(fullFile))
-                throw new FileNotFoundException("The specified language file " + languageFile + ".traineddata does not exist in the specified tessdata directory.");
-
-            _Tesseract = new TesseractEngine(tessdataPath, "eng", EngineMode.Default);
-            _Tesseract.SetVariable("debug_file", "/dev/null");
-            _Tesseract.SetVariable("quiet_mode", "1");
+            _Tesseract = TesseractEngineFactory.Create(tessdataPath, languageFile);
         }
 
         #endregion
@@ -260,14 +254,14 @@
             return elements;
         }
 
-        private void ProcessTextContent(List<TextElement> elements, ExtractionResult result)
+        internal static void ProcessTextContent(List<TextElement> elements, ExtractionResult result)
         {
             if (!elements.Any()) return;
 
             // Group elements by line
             List<List<TextElement>> elementsByLine = new List<List<TextElement>>();
-            List<TextElement> currentLine = new List<TextElement> { elements.First() };
             List<TextElement> orderedElements = elements.OrderBy(e => e.Bounds.Y).ToList();
+            List<TextElement> currentLine = new List<TextElement> { orderedElements[0] };
 
             for (int i = 1; i < orderedElements.Count; i++)
             {
@@ -596,8 +590,8 @@
 
             // Group elements by line with vertical proximity
             List<List<TextElement>> lineGroups = new List<List<TextElement>>();
-            List<TextElement> currentLine = new List<TextElement> { elements.First() };
             List<TextElement> orderedElements = elements.OrderBy(e => e.Bounds.Y).ToList();
+            List<TextElement> currentLine = new List<TextElement> { orderedElements[0] };
 
             for (int i = 1; i < orderedElements.Count; i++)
             {

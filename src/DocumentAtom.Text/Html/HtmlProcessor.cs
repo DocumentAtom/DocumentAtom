@@ -41,6 +41,9 @@ namespace DocumentAtom.Text.Html
 
         private HtmlProcessorSettings _Settings = null;
         private bool _Disposed = false;
+
+        // Elements are processed recursively, so deeper nesting could exhaust the stack and end the process
+        private static readonly int _MaxNesting = 1000;
         private static readonly string _HtmlInlineValueTag = new string(new char[] { 'v', 'a', 'r' });
 
         #endregion
@@ -65,6 +68,7 @@ namespace DocumentAtom.Text.Html
         /// </summary>
         /// <param name="filename">The HTML file from which to extract atoms.</param>
         /// <returns>Enumeration of Atom objects.</returns>
+        /// <exception cref="InvalidDataException">Thrown when elements are nested more than 1000 levels deep.</exception>
         public override IEnumerable<Atom> Extract(string filename)
         {
             if (String.IsNullOrEmpty(filename)) throw new ArgumentNullException(nameof(filename));
@@ -76,7 +80,17 @@ namespace DocumentAtom.Text.Html
             try
             {
                 HtmlDocument doc = new HtmlDocument();
-                doc.Load(filename, Encoding.UTF8);
+                doc.OptionMaxNestedChildNodes = _MaxNesting;
+
+                try
+                {
+                    doc.Load(filename, Encoding.UTF8);
+                }
+                catch (Exception e) when (e.Message.Contains("nested tags", StringComparison.Ordinal))
+                {
+                    // The parser has no specific exception type for this condition
+                    throw new InvalidDataException("The HTML document has elements nested more than " + _MaxNesting + " levels deep.", e);
+                }
 
                 // Check if DocumentNode exists
                 if (doc?.DocumentNode == null)

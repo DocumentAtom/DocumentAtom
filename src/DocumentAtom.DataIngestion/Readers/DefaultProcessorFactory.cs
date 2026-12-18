@@ -9,8 +9,11 @@ namespace DocumentAtom.DataIngestion.Readers
     using DocumentAtom.Text.Markdown;
     using DocumentAtom.Core.TypeDetection;
     using DocumentAtom.Text.Xml;
+    using DocumentAtom.Documents.Email;
+    using DocumentAtom.Documents.Epub;
     using DocumentAtom.Documents.Excel;
     using DocumentAtom.Documents.Image;
+    using DocumentAtom.Documents.OpenDocument;
     using DocumentAtom.Documents.Pdf;
     using DocumentAtom.Documents.PowerPoint;
     using DocumentAtom.Documents.RichText;
@@ -68,6 +71,11 @@ namespace DocumentAtom.DataIngestion.Readers
                 DocumentTypeEnum.Csv => CreateCsvProcessor(customSettings),
                 DocumentTypeEnum.Xml => CreateXmlProcessor(customSettings),
                 DocumentTypeEnum.Rtf => CreateRtfProcessor(customSettings),
+                DocumentTypeEnum.Eml or DocumentTypeEnum.Msg => CreateEmailProcessor(customSettings),
+                DocumentTypeEnum.Epub => CreateEpubProcessor(customSettings),
+                DocumentTypeEnum.Odp => CreateOdpProcessor(customSettings),
+                DocumentTypeEnum.Ods => CreateOdsProcessor(customSettings),
+                DocumentTypeEnum.Odt => CreateOdtProcessor(customSettings),
                 DocumentTypeEnum.Png or DocumentTypeEnum.Jpeg or
                 DocumentTypeEnum.Gif or DocumentTypeEnum.Tiff or
                 DocumentTypeEnum.Bmp or DocumentTypeEnum.WebP => CreateImageProcessor(customSettings),
@@ -150,6 +158,46 @@ namespace DocumentAtom.DataIngestion.Readers
             RtfProcessorSettings settings = custom as RtfProcessorSettings ?? new RtfProcessorSettings();
             ApplyCommonSettings(settings);
             return new RtfProcessor(settings);
+        }
+
+        private EmailProcessor CreateEmailProcessor(ProcessorSettingsBase? custom)
+        {
+            EmailProcessorSettings settings = custom as EmailProcessorSettings ?? new EmailProcessorSettings();
+            ApplyCommonSettings(settings);
+            settings.BuildHierarchy = _Options.BuildHierarchy;
+            return new EmailProcessor(settings);
+        }
+
+        private EpubProcessor CreateEpubProcessor(ProcessorSettingsBase? custom)
+        {
+            EpubProcessorSettings settings = custom as EpubProcessorSettings ?? new EpubProcessorSettings();
+            ApplyCommonSettings(settings);
+            settings.BuildHierarchy = _Options.BuildHierarchy;
+            return new EpubProcessor(settings);
+        }
+
+        private OdpProcessor CreateOdpProcessor(ProcessorSettingsBase? custom)
+        {
+            OdpProcessorSettings settings = custom as OdpProcessorSettings ?? new OdpProcessorSettings();
+            ApplyCommonSettings(settings);
+            settings.BuildHierarchy = _Options.BuildHierarchy;
+            return new OdpProcessor(settings);
+        }
+
+        private OdsProcessor CreateOdsProcessor(ProcessorSettingsBase? custom)
+        {
+            OdsProcessorSettings settings = custom as OdsProcessorSettings ?? new OdsProcessorSettings();
+            ApplyCommonSettings(settings);
+            settings.BuildHierarchy = _Options.BuildHierarchy;
+            return new OdsProcessor(settings);
+        }
+
+        private OdtProcessor CreateOdtProcessor(ProcessorSettingsBase? custom)
+        {
+            OdtProcessorSettings settings = custom as OdtProcessorSettings ?? new OdtProcessorSettings();
+            ApplyCommonSettings(settings);
+            settings.BuildHierarchy = _Options.BuildHierarchy;
+            return new OdtProcessor(settings);
         }
 
         private ImageProcessor CreateImageProcessor(ProcessorSettingsBase? custom)

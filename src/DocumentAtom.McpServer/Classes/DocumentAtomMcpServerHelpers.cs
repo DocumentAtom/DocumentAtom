@@ -2,6 +2,7 @@ namespace DocumentAtom.McpServer.Classes
 {
     using System;
     using System.Text.Json;
+    using DocumentAtom.Core.Api;
     using Voltaic.Core;
 
     /// <summary>
@@ -62,6 +63,40 @@ namespace DocumentAtom.McpServer.Classes
             if (element.TryGetProperty(propertyName, out JsonElement prop))
                 return prop.GetBoolean();
             return defaultValue;
+        }
+
+        /// <summary>
+        /// Gets the base64-encoded document from the data argument.
+        /// </summary>
+        public static byte[] GetDataRequired(JsonElement element, string description)
+        {
+            if (!element.TryGetProperty("data", out JsonElement prop))
+                throw new ArgumentException(description + " data is required");
+
+            return Convert.FromBase64String(prop.GetString() ?? throw new ArgumentException(description + " data cannot be null"));
+        }
+
+        /// <summary>
+        /// Gets processor settings from the extractOcr and tesseractLanguage arguments, returning null if OCR was not requested.
+        /// </summary>
+        public static ApiProcessorSettings? GetOcrSettings(JsonElement element)
+        {
+            if (!GetBoolOrDefault(element, "extractOcr", false)) return null;
+
+            return new ApiProcessorSettings
+            {
+                ExtractAtomsFromImages = true,
+                TesseractLanguage = GetLanguageSettings(element)?.TesseractLanguage
+            };
+        }
+
+        /// <summary>
+        /// Gets processor settings from the tesseractLanguage argument, returning null if not present.
+        /// </summary>
+        public static ApiProcessorSettings? GetLanguageSettings(JsonElement element)
+        {
+            string language = GetStringOrDefault(element, "tesseractLanguage");
+            return String.IsNullOrEmpty(language) ? null : new ApiProcessorSettings { TesseractLanguage = language };
         }
 
         /// <summary>

@@ -64,13 +64,7 @@
             Header = "[Image] ";
 
             _Settings = settings;
-            _Engine = new TesseractEngine(
-                _Settings.TesseractDataDirectory,
-                _Settings.TesseractLanguage,
-                EngineMode.Default);
-
-            _Engine.SetVariable("debug_file", "/dev/null");
-            _Engine.SetVariable("quiet_mode", "1");
+            _Engine = DocumentAtom.Documents.Ocr.TesseractEngineFactory.Create(_Settings.TesseractDataDirectory, _Settings.TesseractLanguage);
         }
 
         #endregion
@@ -306,8 +300,8 @@
 
             // Group elements by line
             List<List<TextElement>> elementsByLine = new List<List<TextElement>>();
-            List<TextElement> currentLine = new List<TextElement> { elements.First() };
             List<TextElement> orderedElements = elements.OrderBy(e => e.Bounds.Y).ToList();
+            List<TextElement> currentLine = new List<TextElement> { orderedElements[0] };
 
             for (int i = 1; i < orderedElements.Count; i++)
             {
@@ -635,8 +629,8 @@
 
             // Group elements by line with vertical proximity
             List<List<TextElement>> lineGroups = new List<List<TextElement>>();
-            List<TextElement> currentLine = new List<TextElement> { elements.First() };
             List<TextElement> orderedElements = elements.OrderBy(e => e.Bounds.Y).ToList();
+            List<TextElement> currentLine = new List<TextElement> { orderedElements[0] };
 
             for (int i = 1; i < orderedElements.Count; i++)
             {

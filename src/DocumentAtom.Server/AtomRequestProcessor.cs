@@ -2,13 +2,18 @@ namespace DocumentAtom.Server
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Text;
     using DocumentAtom.Core;
     using DocumentAtom.Core.Api;
     using DocumentAtom.Core.Atoms;
     using DocumentAtom.Core.Chunking;
+    using DocumentAtom.Documents.Email;
+    using DocumentAtom.Documents.Epub;
     using DocumentAtom.Documents.Excel;
     using DocumentAtom.Documents.Image;
+    using DocumentAtom.Documents.Ocr;
+    using DocumentAtom.Documents.OpenDocument;
     using DocumentAtom.Documents.Pdf;
     using DocumentAtom.Documents.PowerPoint;
     using DocumentAtom.Documents.RichText;
@@ -131,6 +136,9 @@ namespace DocumentAtom.Server
             if (api == null) return defaults;
             ApplyBaseSettings(defaults, api);
             if (api.BuildHierarchy.HasValue) defaults.BuildHierarchy = api.BuildHierarchy.Value;
+            if (api.IncludeComments.HasValue) defaults.IncludeComments = api.IncludeComments.Value;
+            if (api.IncludeFootnotes.HasValue) defaults.IncludeFootnotes = api.IncludeFootnotes.Value;
+            if (api.IncludeEndnotes.HasValue) defaults.IncludeEndnotes = api.IncludeEndnotes.Value;
             return defaults;
         }
 
@@ -139,6 +147,56 @@ namespace DocumentAtom.Server
             if (api == null) return defaults;
             ApplyBaseSettings(defaults, api);
             if (api.BuildHierarchy.HasValue) defaults.BuildHierarchy = api.BuildHierarchy.Value;
+            if (api.IncludeSpeakerNotes.HasValue) defaults.IncludeSpeakerNotes = api.IncludeSpeakerNotes.Value;
+            return defaults;
+        }
+
+        public OdtProcessorSettings ApplyApiSettings(OdtProcessorSettings defaults, ApiProcessorSettings api)
+        {
+            if (api == null) return defaults;
+            ApplyOpenDocumentSettings(defaults, api);
+            if (api.IncludeFootnotes.HasValue) defaults.IncludeFootnotes = api.IncludeFootnotes.Value;
+            if (api.IncludeEndnotes.HasValue) defaults.IncludeEndnotes = api.IncludeEndnotes.Value;
+            return defaults;
+        }
+
+        public OdsProcessorSettings ApplyApiSettings(OdsProcessorSettings defaults, ApiProcessorSettings api)
+        {
+            if (api == null) return defaults;
+            ApplyOpenDocumentSettings(defaults, api);
+            return defaults;
+        }
+
+        public OdpProcessorSettings ApplyApiSettings(OdpProcessorSettings defaults, ApiProcessorSettings api)
+        {
+            if (api == null) return defaults;
+            ApplyOpenDocumentSettings(defaults, api);
+            if (api.IncludeSpeakerNotes.HasValue) defaults.IncludeSpeakerNotes = api.IncludeSpeakerNotes.Value;
+            return defaults;
+        }
+
+        public EpubProcessorSettings ApplyApiSettings(EpubProcessorSettings defaults, ApiProcessorSettings api)
+        {
+            if (api == null) return defaults;
+            ApplyBaseSettings(defaults, api);
+            if (api.BuildHierarchy.HasValue) defaults.BuildHierarchy = api.BuildHierarchy.Value;
+            return defaults;
+        }
+
+        public EmailProcessorSettings ApplyApiSettings(EmailProcessorSettings defaults, ApiProcessorSettings api)
+        {
+            if (api == null) return defaults;
+            ApplyBaseSettings(defaults, api);
+            if (api.BuildHierarchy.HasValue) defaults.BuildHierarchy = api.BuildHierarchy.Value;
+            if (api.IncludeAttachments.HasValue) defaults.IncludeAttachments = api.IncludeAttachments.Value;
+
+            // Callers can tighten the limits that protect the server, but not loosen them
+            if (api.MaxAttachmentDepth < 0 || api.MaxAttachmentCount < 0 || api.MaxAttachmentBytes < 0)
+                throw new InvalidSettingException("MaxAttachmentDepth, MaxAttachmentCount, and MaxAttachmentBytes cannot be negative.");
+
+            if (api.MaxAttachmentDepth.HasValue) defaults.MaxAttachmentDepth = Math.Min(api.MaxAttachmentDepth.Value, defaults.MaxAttachmentDepth);
+            if (api.MaxAttachmentCount.HasValue) defaults.MaxAttachmentCount = Math.Min(api.MaxAttachmentCount.Value, defaults.MaxAttachmentCount);
+            if (api.MaxAttachmentBytes.HasValue) defaults.MaxAttachmentBytes = Math.Min(api.MaxAttachmentBytes.Value, defaults.MaxAttachmentBytes);
             return defaults;
         }
 
@@ -168,9 +226,24 @@ namespace DocumentAtom.Server
             ImageProcessorSettings imageSettings = new ImageProcessorSettings
             {
                 TesseractDataDirectory = _Context.Settings.Tesseract.DataDirectory,
-                TesseractLanguage = _Context.Settings.Tesseract.Language,
+                TesseractLanguage = GetLanguage(api),
             };
             return ApplyApiSettings(imageSettings, api);
+        }
+
+        public string GetLanguage(ApiProcessorSettings api)
+        {
+            if (String.IsNullOrEmpty(api?.TesseractLanguage)) return _Context.Settings.Tesseract.Language;
+
+            try
+            {
+                TesseractEngineFactory.Validate(_Context.Settings.Tesseract.DataDirectory, api.TesseractLanguage);
+                return api.TesseractLanguage;
+            }
+            catch (Exception e) when (e is ArgumentException || e is FileNotFoundException)
+            {
+                throw new InvalidSettingException(e.Message, e);
+            }
         }
 
         public void ApplyChunking(List<Atom> atoms, ChunkingConfiguration config)
@@ -249,6 +322,13 @@ namespace DocumentAtom.Server
             int index = 0;
             while (index < trimmed.Length && trimmed[index] == '#') index++;
             return trimmed.Substring(index).Trim();
+        }
+
+        private static void ApplyOpenDocumentSettings(OpenDocumentProcessorSettings defaults, ApiProcessorSettings api)
+        {
+            ApplyBaseSettings(defaults, api);
+            if (api.BuildHierarchy.HasValue) defaults.BuildHierarchy = api.BuildHierarchy.Value;
+            if (api.IncludeComments.HasValue) defaults.IncludeComments = api.IncludeComments.Value;
         }
 
         private static void ApplyBaseSettings(ProcessorSettingsBase defaults, ApiProcessorSettings api)

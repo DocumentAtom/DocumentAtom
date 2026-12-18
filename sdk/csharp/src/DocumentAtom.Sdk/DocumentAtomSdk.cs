@@ -58,6 +58,11 @@ namespace DocumentAtom.Sdk
         public ITypeDetectionMethods TypeDetection { get; private set; }
 
         /// <summary>
+        /// Document metadata methods.
+        /// </summary>
+        public IMetadataMethods Metadata { get; private set; }
+
+        /// <summary>
         /// Health check methods.
         /// </summary>
         public IHealthMethods Health { get; private set; }
@@ -95,6 +100,7 @@ namespace DocumentAtom.Sdk
 
             Atom = new AtomMethods(this);
             TypeDetection = new TypeDetectionMethods(this);
+            Metadata = new MetadataMethods(this);
             Health = new HealthMethods(this);
         }
 

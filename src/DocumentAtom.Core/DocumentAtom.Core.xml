@@ -9,8 +9,8 @@
             Flat settings class for API requests.
             All fields are nullable so callers can override only the settings they care about.
             Each route handler maps relevant fields to its processor-specific settings type.
-            Security-sensitive fields (TempDirectory, TesseractDataDirectory, TesseractLanguage,
-            StreamBufferSize, CommonHeaderRowTerms, HeaderRowPatternWeights, ListMarkers,
+            Security-sensitive fields (TempDirectory, TesseractDataDirectory, MaxArchiveBytes,
+            MaxArchiveEntries, StreamBufferSize, CommonHeaderRowTerms, HeaderRowPatternWeights, ListMarkers,
             ListNumberingPatterns, QuoteCharacters, DebugLogging) are intentionally excluded.
             </summary>
         </member>
@@ -119,6 +119,52 @@
             Header row score threshold for Excel processing.
             </summary>
         </member>
+        <member name="P:DocumentAtom.Core.Api.ApiProcessorSettings.IncludeComments">
+            <summary>
+            Whether to extract comments from Word documents.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Api.ApiProcessorSettings.IncludeFootnotes">
+            <summary>
+            Whether to extract footnotes from Word documents.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Api.ApiProcessorSettings.IncludeEndnotes">
+            <summary>
+            Whether to extract endnotes from Word documents.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Api.ApiProcessorSettings.IncludeSpeakerNotes">
+            <summary>
+            Whether to extract speaker notes from presentations.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Api.ApiProcessorSettings.IncludeAttachments">
+            <summary>
+            Whether to process email attachments.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Api.ApiProcessorSettings.MaxAttachmentDepth">
+            <summary>
+            Maximum nesting depth for email attachments.  The server does not accept a value higher than its own default.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Api.ApiProcessorSettings.MaxAttachmentCount">
+            <summary>
+            Maximum number of email attachments to process.  The server does not accept a value higher than its own default.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Api.ApiProcessorSettings.MaxAttachmentBytes">
+            <summary>
+            Maximum total size, in bytes, of the email attachments to process.  The server does not accept a value higher than its own default.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Api.ApiProcessorSettings.TesseractLanguage">
+            <summary>
+            Tesseract language or languages, for example "eng" or "eng+deu".
+            Each language must be installed in the server's Tesseract data directory.
+            </summary>
+        </member>
         <member name="P:DocumentAtom.Core.Api.ApiProcessorSettings.LineThreshold">
             <summary>
             Line threshold for OCR processing.
@@ -187,6 +233,80 @@
             </summary>
             <returns>Byte array of the decoded data.</returns>
             <exception cref="T:System.FormatException">Thrown when the data is not valid base64.</exception>
+        </member>
+        <member name="T:DocumentAtom.Core.Archive.BoundedZipArchive">
+            <summary>
+            Read-only, in-memory access to a ZIP archive supplied by an untrusted source.
+            Entries are never written to disk, so entry names cannot be used for path traversal, and the number of
+            entries and the number of decompressed bytes are bounded.
+            Instances are not thread safe.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Archive.BoundedZipArchive.EntryNames">
+            <summary>
+            Normalized entry names, using forward slashes, in archive order.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Core.Archive.BoundedZipArchive.#ctor(System.IO.Stream,System.Int64,System.Int32)">
+            <summary>
+            Open an archive.  The stream is owned by this instance.
+            </summary>
+            <param name="stream">Seekable stream.</param>
+            <param name="maxBytes">Maximum decompressed bytes that may be read, in total.  Zero for unlimited.</param>
+            <param name="maxEntries">Maximum number of entries.  Zero for unlimited.</param>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the data is not a valid archive or has too many entries.</exception>
+        </member>
+        <member name="M:DocumentAtom.Core.Archive.BoundedZipArchive.Open(System.String,DocumentAtom.Core.ProcessorSettingsBase)">
+            <summary>
+            Open an archive file using the limits in the supplied settings.
+            </summary>
+            <param name="filename">Filename.</param>
+            <param name="settings">Processor settings.</param>
+            <returns>Archive.</returns>
+        </member>
+        <member name="M:DocumentAtom.Core.Archive.BoundedZipArchive.Validate(System.String,DocumentAtom.Core.ProcessorSettingsBase)">
+            <summary>
+            Verify that an archive file stays within the limits in the supplied settings, for use before handing the file to
+            a library that decompresses it without limits.  .NET stops decompressing an entry at its declared size, so the
+            sum of the declared sizes is an upper bound on what can be read.
+            </summary>
+            <param name="filename">Filename.</param>
+            <param name="settings">Processor settings.</param>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when a limit is exceeded.</exception>
+        </member>
+        <member name="M:DocumentAtom.Core.Archive.BoundedZipArchive.Dispose">
+            <summary>
+            Dispose.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Core.Archive.BoundedZipArchive.Contains(System.String)">
+            <summary>
+            Determine whether an entry exists.
+            </summary>
+            <param name="name">Entry name.</param>
+            <returns>True if the entry exists.</returns>
+        </member>
+        <member name="M:DocumentAtom.Core.Archive.BoundedZipArchive.ContainsDirectory(System.String)">
+            <summary>
+            Determine whether any entry exists within a directory.
+            </summary>
+            <param name="directory">Directory name, without a trailing slash.</param>
+            <returns>True if an entry exists.</returns>
+        </member>
+        <member name="M:DocumentAtom.Core.Archive.BoundedZipArchive.MeasureDeclaredBytes">
+            <summary>
+            Get the sum of the decompressed sizes that the entries declare.
+            </summary>
+            <returns>Size in bytes.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the sum exceeds the limit.</exception>
+        </member>
+        <member name="M:DocumentAtom.Core.Archive.BoundedZipArchive.Read(System.String)">
+            <summary>
+            Read an entry.
+            </summary>
+            <param name="name">Entry name.</param>
+            <returns>Entry data, or null if the entry does not exist.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the decompressed size limit is exceeded or the entry is corrupt.</exception>
         </member>
         <member name="T:DocumentAtom.Core.Atoms.Atom">
             <summary>
@@ -321,6 +441,45 @@
             Unlike quarks (which are structural child atoms from document hierarchy), chunks are
             lightweight text segments with positional tracking and content hashes.
             An atom can have both quarks and chunks simultaneously as they are orthogonal concerns.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Atoms.Atom.Origin">
+            <summary>
+            The part of the document from which the atom was extracted.
+            Null when the processor does not distinguish between parts, in which case the atom is body content.
+            Omitted from JSON when null.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Atoms.Atom.Author">
+            <summary>
+            Author of the content, for example the author of a comment or the sender of an email message.
+            Null when not stated by the document.  Omitted from JSON when null.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Atoms.Atom.Created">
+            <summary>
+            Time at which the content was created, for example the time of a comment or of an email message, as stated by the document.
+            Null when not stated by the document.  Omitted from JSON when null.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Atoms.Atom.ReferenceGUID">
+            <summary>
+            GUID of the atom to which this atom refers, for example the paragraph that carries a comment or footnote.
+            This is distinct from <see cref="P:DocumentAtom.Core.Atoms.Atom.ParentGUID"/>, which describes structural hierarchy.
+            Null when not applicable or not known.  Omitted from JSON when null.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Atoms.Atom.ReferenceText">
+            <summary>
+            Text to which this atom refers, for example the passage that was commented upon.
+            Null when not applicable or not known.  Omitted from JSON when null.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Atoms.Atom.SourceName">
+            <summary>
+            Name of the attachment from which the atom was extracted.  Nested attachment names are joined using a forward slash.
+            The name comes from the document and must not be used as a filesystem path without validation.
+            Null when the atom did not come from an attachment.  Omitted from JSON when null.
             </summary>
         </member>
         <member name="M:DocumentAtom.Core.Atoms.Atom.#ctor">
@@ -1014,6 +1173,46 @@
             <param name="chunkCount">Chunk count.</param>
             <param name="elapsedSeconds">Elapsed seconds.</param>
         </member>
+        <member name="T:DocumentAtom.Core.Enums.AtomOriginEnum">
+            <summary>
+            The part of a source document from which an atom was extracted.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.Core.Enums.AtomOriginEnum.Body">
+            <summary>
+            Main body content.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.Core.Enums.AtomOriginEnum.Notes">
+            <summary>
+            Presenter or speaker notes attached to a slide.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.Core.Enums.AtomOriginEnum.Comment">
+            <summary>
+            Reviewer comment or annotation.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.Core.Enums.AtomOriginEnum.Footnote">
+            <summary>
+            Footnote.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.Core.Enums.AtomOriginEnum.Endnote">
+            <summary>
+            Endnote.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.Core.Enums.AtomOriginEnum.MessageHeader">
+            <summary>
+            Email message headers, such as subject, sender, and recipients.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.Core.Enums.AtomOriginEnum.Attachment">
+            <summary>
+            File attached to an email message, or content extracted from such a file.
+            </summary>
+        </member>
         <member name="T:DocumentAtom.Core.Enums.AtomTypeEnum">
             <summary>
             Atom type.
@@ -1490,6 +1689,31 @@
             <param name="filename">Filename.</param>
             <returns>Relationships.</returns>
         </member>
+        <member name="T:DocumentAtom.Core.Helpers.UntrustedXmlHelper">
+            <summary>
+            XML parsing for documents from untrusted sources.
+            External resources are never resolved, DTDs are skipped so entities cannot expand, and nesting depth is bounded.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Helpers.UntrustedXmlHelper.MaxDepth">
+            <summary>
+            Maximum element nesting depth.  This bounds recursion in code that walks the parsed document.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Helpers.UntrustedXmlHelper.MaxBytes">
+            <summary>
+            Maximum size of an XML document, in bytes.  A parsed document occupies several times this much memory.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Core.Helpers.UntrustedXmlHelper.Parse(System.Byte[],System.String)">
+            <summary>
+            Parse an XML document.
+            </summary>
+            <param name="data">XML data.</param>
+            <param name="name">Name of the document, used in error messages.</param>
+            <returns>XML document.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the XML is malformed or nested too deeply.</exception>
+        </member>
         <member name="T:DocumentAtom.Core.StringHelper">
             <summary>
             String helpers.
@@ -1666,6 +1890,77 @@
             Dispose.
             </summary>
         </member>
+        <member name="T:DocumentAtom.Core.Metadata.DocumentMetadata">
+            <summary>
+            Document-level metadata.
+            Properties other than <see cref="P:DocumentAtom.Core.Metadata.DocumentMetadata.Type"/> and <see cref="P:DocumentAtom.Core.Metadata.DocumentMetadata.Properties"/> are null when the document does not supply them.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.Type">
+            <summary>
+            Detected document type.  Never null.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.Title">
+            <summary>
+            Title.  For email messages, the subject.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.Author">
+            <summary>
+            Author.  For email messages, the sender.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.LastModifiedBy">
+            <summary>
+            Person that most recently modified the document.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.Subject">
+            <summary>
+            Subject.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.Description">
+            <summary>
+            Description or comments.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.Keywords">
+            <summary>
+            Keywords.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.Language">
+            <summary>
+            Language.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.Application">
+            <summary>
+            Application that created the document.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.Created">
+            <summary>
+            Creation time, in UTC where the document states a time zone.  For email messages, the time the message was sent.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.Modified">
+            <summary>
+            Modification time, in UTC where the document states a time zone.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Metadata.DocumentMetadata.Properties">
+            <summary>
+            All metadata found in the document, using the names the document format uses.  Never null.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Core.Metadata.DocumentMetadata.#ctor">
+            <summary>
+            Document-level metadata.
+            </summary>
+        </member>
         <member name="T:DocumentAtom.Core.Office.Relationship">
             <summary>
             Relationship.
@@ -1734,6 +2029,77 @@
             Convert to a dictionary.
             </summary>
             <returns></returns>
+        </member>
+        <member name="T:DocumentAtom.Core.Ole.OleCompoundFile">
+            <summary>
+            Read-only reader for OLE compound files (MS-CFB), the container shared by the DOC, XLS, PPT, and MSG formats.
+            Input is treated as untrusted: sector chains are checked for cycles and every offset is validated.
+            Instances are immutable after construction and can be read from multiple threads.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Ole.OleCompoundFile.Root">
+            <summary>
+            Root storage.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Core.Ole.OleCompoundFile.#ctor(System.Byte[])">
+            <summary>
+            Parse an OLE compound file.
+            </summary>
+            <param name="data">File data.</param>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the data is not a valid compound file.</exception>
+        </member>
+        <member name="M:DocumentAtom.Core.Ole.OleCompoundFile.HasSignature(System.Byte[])">
+            <summary>
+            Determine whether data begins with the OLE compound file signature.
+            </summary>
+            <param name="data">Data.</param>
+            <returns>True if the signature is present.</returns>
+        </member>
+        <member name="M:DocumentAtom.Core.Ole.OleCompoundFile.ReadStream(DocumentAtom.Core.Ole.OleEntry)">
+            <summary>
+            Read a stream.
+            </summary>
+            <param name="entry">Stream entry.</param>
+            <returns>Stream data.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the stream is corrupt.</exception>
+        </member>
+        <member name="T:DocumentAtom.Core.Ole.OleEntry">
+            <summary>
+            Storage or stream within an OLE compound file.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Ole.OleEntry.Name">
+            <summary>
+            Entry name.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Ole.OleEntry.IsStorage">
+            <summary>
+            True if the entry is a storage, that is, a container of other entries.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Ole.OleEntry.StartSector">
+            <summary>
+            First sector of the stream.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Ole.OleEntry.Size">
+            <summary>
+            Stream length in bytes.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.Ole.OleEntry.Children">
+            <summary>
+            Entries within a storage.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Core.Ole.OleEntry.Find(System.String)">
+            <summary>
+            Find a direct child by name.  Names are not case sensitive.
+            </summary>
+            <param name="name">Name.</param>
+            <returns>Entry, or null if no such entry exists.</returns>
         </member>
         <member name="T:DocumentAtom.Core.ProcessorBase">
             <summary>
@@ -1833,6 +2199,19 @@
             Buffer size to use when reading to or writing from streams.
             Default is 8192 bytes.
             Value must be greater than zero.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.ProcessorSettingsBase.MaxArchiveBytes">
+            <summary>
+            Maximum number of bytes that may be decompressed from an archive-based document such as DOCX, XLSX, PPTX, EPUB, or ODT.
+            This protects against decompression bombs.
+            Default is 536870912 (512MB).  Minimum is zero, which disables the limit.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Core.ProcessorSettingsBase.MaxArchiveEntries">
+            <summary>
+            Maximum number of entries in an archive-based document.
+            Default is 100000.  Minimum is zero, which disables the limit.
             </summary>
         </member>
         <member name="P:DocumentAtom.Core.ProcessorSettingsBase.Chunking">
@@ -2333,6 +2712,31 @@
             <summary>
             XML.
             </summary>
+        </member>
+        <member name="F:DocumentAtom.Core.TypeDetection.DocumentTypeEnum.Eml">
+            <summary>
+            EML, email message in Internet Message Format.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.Core.TypeDetection.DocumentTypeEnum.Msg">
+            <summary>
+            MSG, Microsoft Outlook message.
+            </summary>
+        </member>
+        <member name="T:DocumentAtom.Core.TypeDetection.EmailDetector">
+            <summary>
+            Recognizes RFC 5322 email messages (EML) from their header block.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Core.TypeDetection.EmailDetector.IsEmail(System.Byte[])">
+            <summary>
+            Determine whether data is an email message.
+            The data must begin with a block of well-formed header fields that includes From, along with either a field that
+            is specific to email transport or a Date in the format that email uses.  Plain text that merely starts with
+            lines such as "From: Bob" does not qualify.
+            </summary>
+            <param name="data">Data.</param>
+            <returns>True if the data is an email message.</returns>
         </member>
         <member name="T:DocumentAtom.Core.TypeDetection.TypeDetector">
             <summary>

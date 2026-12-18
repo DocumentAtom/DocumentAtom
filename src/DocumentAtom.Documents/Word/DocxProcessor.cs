@@ -3,15 +3,14 @@
     using System.Collections.Generic;
     using System.Data;
     using System.IO;
-    using System.IO.Compression;
     using System.Text;
-    using System.Xml;
-    using System.Xml.Linq;
     using DocumentAtom.Core;
     using DocumentAtom.Core.Atoms;
     using DocumentAtom.Core.Enums;
     using DocumentAtom.Core.Helpers;
     using DocumentAtom.Core.Office;
+    using DocumentAtom.Core.Archive;
+    using DocumentAtom.Documents.Helpers;
     using DocumentAtom.Documents.Image;
     using DocumentFormat.OpenXml;
     using DocumentFormat.OpenXml.Packaging;
@@ -55,15 +54,6 @@
         private ImageProcessorSettings _ImageProcessorSettings = null;
         private ImageProcessor _ImageProcessor = null;
 
-        private const string _WXmlNamespace = @"http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-        private const string _CpXmlNamespace = @"http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-        private const string _DcXmlNamespace = @"http://purl.org/dc/elements/1.1/";
-        private const string _AXmlNamespace = @"http://schemas.openxmlformats.org/drawingml/2006/main";
-        private const string _RXmlNamespace = @"http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-        private const string _PXmlNamespace = @"http://schemas.openxmlformats.org/presentationml/2006/main";
-
-        private const string _MetadataFile = "docProps/core.xml";
-        private const string _MetadataXPath = "/cp:coreProperties";
 
         private const string _RelationshipsFile = "word/_rels/document.xml.rels";
         private Dictionary<string, string> _Relationships = new Dictionary<string, string>();
@@ -162,46 +152,7 @@
         {
             if (String.IsNullOrEmpty(filename)) throw new ArgumentNullException(nameof(filename));
 
-            Dictionary<string, string> ret = new Dictionary<string, string>();
-
-            try
-            {
-                using (ZipArchive archive = ZipFile.OpenRead(filename))
-                {
-                    archive.ExtractToDirectory(_ProcessorSettings.TempDirectory);
-                    XmlDocument xmlDoc = new XmlDocument();
-                    xmlDoc.PreserveWhitespace = true;
-                    xmlDoc.Load(_ProcessorSettings.TempDirectory + _MetadataFile);
-
-                    XmlNamespaceManager nsmgr = new XmlNamespaceManager(xmlDoc.NameTable);
-                    nsmgr.AddNamespace("w", _WXmlNamespace);
-                    nsmgr.AddNamespace("cp", _CpXmlNamespace);
-                    nsmgr.AddNamespace("dc", _DcXmlNamespace);
-                    nsmgr.AddNamespace("a", _AXmlNamespace);
-                    nsmgr.AddNamespace("r", _RXmlNamespace);
-                    nsmgr.AddNamespace("p", _PXmlNamespace);
-
-                    foreach (XmlNode node in xmlDoc.ChildNodes)
-                    {
-                        if (node.NodeType != XmlNodeType.Element) continue;
-
-                        if (node.HasChildNodes)
-                        {
-                            foreach (XmlNode child in node.ChildNodes)
-                            {
-                                ret.Add(child.LocalName, child.InnerText);
-                            }
-                        }
-                    }
-
-                    return ret;
-                }
-            }
-            finally
-            {
-                FileHelper.RecursiveDelete(_ProcessorSettings.TempDirectoryInfo, true);
-                Directory.Delete(_ProcessorSettings.TempDirectory, true);
-            }
+            return OfficeMetadataReader.Read(filename, _ProcessorSettings);
         }
 
         #endregion
@@ -228,7 +179,14 @@
 
             foreach (Atom atom in flatAtoms)
             {
-                if (atom.HeaderLevel != null && atom.HeaderLevel.Value > 0)
+                if (atom.Origin != null)
+                {
+                    // Comments and notes follow the body, so the last heading is not their parent;
+                    // ReferenceGUID identifies the atom to which each refers
+                    atom.ParentGUID = null;
+                    rootAtoms.Add(atom);
+                }
+                else if (atom.HeaderLevel != null && atom.HeaderLevel.Value > 0)
                 {
                     // This is a header atom
                     int level = atom.HeaderLevel.Value;
@@ -388,12 +346,17 @@
         {
             if (String.IsNullOrEmpty(filename)) throw new ArgumentNullException(nameof(filename));
 
+            BoundedZipArchive.Validate(filename, _ProcessorSettings);
+
             int position = 0;
 
             using (WordprocessingDocument doc = WordprocessingDocument.Open(filename, false))
             {
                 Body body = doc.MainDocumentPart.Document.Body;
 
+                // Maps each block to the atom made from it, so that comments and notes can identify what they refer to
+                Dictionary<OpenXmlElement, Atom> anchors = new Dictionary<OpenXmlElement, Atom>();
+                List<OpenXmlElement> currentListElements = new List<OpenXmlElement>();
                 List<string> currentList = null;
                 bool isOrderedList = false;
 
@@ -413,22 +376,17 @@
                             }
 
                             currentList.Add(ExtractTextFromParagraph(paragraph));
+                            currentListElements.Add(paragraph);
                         }
                         else
                         {
                             if (currentList != null)
                             {
-                                yield return new Atom
-                                {
-                                    Type = AtomTypeEnum.List,
-                                    OrderedList = isOrderedList ? currentList : null,
-                                    UnorderedList = !isOrderedList ? currentList : null,
-                                    Position = position++,
-                                    MD5Hash = HashHelper.MD5Hash(currentList),
-                                    SHA1Hash = HashHelper.SHA1Hash(currentList),
-                                    SHA256Hash = HashHelper.SHA256Hash(currentList),
-                                    Length = currentList.Sum(s => s.Length)
-                                };
+                                Atom listAtom = AtomFactory.FromList(currentList, isOrderedList);
+                                listAtom.Position = position++;
+                                foreach (OpenXmlElement listElement in currentListElements) anchors[listElement] = listAtom;
+                                currentListElements.Clear();
+                                yield return listAtom;
 
                                 currentList = null;
                             }
@@ -439,7 +397,7 @@
                                 // Detect heading level from paragraph style
                                 int? headingLevel = GetHeadingLevel(paragraph);
 
-                                yield return new Atom
+                                Atom textAtom = new Atom
                                 {
                                     Type = AtomTypeEnum.Text,
                                     Text = paragraphText,
@@ -450,6 +408,9 @@
                                     SHA256Hash = HashHelper.SHA256Hash(paragraphText),
                                     Length = paragraphText.Length
                                 };
+
+                                anchors[paragraph] = textAtom;
+                                yield return textAtom;
                             }
                         }
                     }
@@ -457,24 +418,18 @@
                     {
                         if (currentList != null)
                         {
-                            yield return new Atom
-                            {
-                                Type = AtomTypeEnum.List,
-                                OrderedList = isOrderedList ? currentList : null,
-                                UnorderedList = !isOrderedList ? currentList : null,
-                                Position = position++,
-                                MD5Hash = HashHelper.MD5Hash(currentList),
-                                SHA1Hash = HashHelper.SHA1Hash(currentList),
-                                SHA256Hash = HashHelper.SHA256Hash(currentList),
-                                Length = currentList.Sum(s => s.Length)
-                            };
+                            Atom listAtom = AtomFactory.FromList(currentList, isOrderedList);
+                            listAtom.Position = position++;
+                            foreach (OpenXmlElement listElement in currentListElements) anchors[listElement] = listAtom;
+                            currentListElements.Clear();
+                            yield return listAtom;
 
                             currentList = null;
                         }
 
                         DataTable dt = ConvertToDataTable(table);
 
-                        yield return new Atom
+                        Atom tableAtom = new Atom
                         {
                             Type = AtomTypeEnum.Table,
                             Table = SerializableDataTable.FromDataTable(dt),
@@ -484,22 +439,19 @@
                             SHA256Hash = HashHelper.SHA256Hash(dt),
                             Length = DataTableHelper.GetLength(dt)
                         };
+
+                        anchors[table] = tableAtom;
+                        yield return tableAtom;
                     }
                 }
 
                 if (currentList != null)
                 {
-                    yield return new Atom
-                    {
-                        Type = AtomTypeEnum.List,
-                        OrderedList = isOrderedList ? currentList : null,
-                        UnorderedList = !isOrderedList ? currentList : null,
-                        Position = position++,
-                        MD5Hash = HashHelper.MD5Hash(currentList),
-                        SHA1Hash = HashHelper.SHA1Hash(currentList),
-                        SHA256Hash = HashHelper.SHA256Hash(currentList),
-                        Length = currentList.Sum(s => s.Length)
-                    };
+                    Atom listAtom = AtomFactory.FromList(currentList, isOrderedList);
+                    listAtom.Position = position++;
+                    foreach (OpenXmlElement listElement in currentListElements) anchors[listElement] = listAtom;
+                    currentListElements.Clear();
+                    yield return listAtom;
                 }
 
                 // Handle images
@@ -531,6 +483,13 @@
 
                         yield return atom;
                     }
+                }
+
+                // Handle comments, footnotes, and endnotes
+                foreach (Atom atom in DocxAnnotationReader.Read(doc.MainDocumentPart, _ProcessorSettings, anchors))
+                {
+                    atom.Position = position++;
+                    yield return atom;
                 }
             }
         }

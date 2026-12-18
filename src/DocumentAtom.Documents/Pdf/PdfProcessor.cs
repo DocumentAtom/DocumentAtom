@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Data;
+    using System.Globalization;
     using System.Drawing;
     using System.IO;
     using System.Linq;
@@ -142,6 +143,12 @@
                 if (info.Subject != null) ret.Add("Subject", info.Subject);
                 if (info.Keywords != null) ret.Add("Keywords", info.Keywords);
                 if (info.Producer != null) ret.Add("Producer", info.Producer);
+
+                // Reported in ISO 8601 rather than in the format used within PDF files
+                DateTimeOffset? created = info.GetCreatedDateTimeOffset();
+                DateTimeOffset? modified = info.GetModifiedDateTimeOffset();
+                if (created != null) ret.Add("CreationDate", created.Value.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture));
+                if (modified != null) ret.Add("ModifiedDate", modified.Value.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture));
             }
 
             return ret;

@@ -74,6 +74,31 @@ const sdkSliceInstance = enhancedSdk.injectEndpoints({
         callback: () => sdk.ExtractAtom.powerpoint(file, settings),
       }),
     }),
+    extractEmail: build.mutation<ExtractAtomResponse, ExtractMutationArg>({
+      query: ({ file, settings }: ExtractMutationArg) => ({
+        callback: () => sdk.ExtractAtom.email(file, settings),
+      }),
+    }),
+    extractEpub: build.mutation<ExtractAtomResponse, ExtractMutationArg>({
+      query: ({ file, settings }: ExtractMutationArg) => ({
+        callback: () => sdk.ExtractAtom.epub(file, settings),
+      }),
+    }),
+    extractOdp: build.mutation<ExtractAtomResponse, ExtractMutationArg>({
+      query: ({ file, settings }: ExtractMutationArg) => ({
+        callback: () => sdk.ExtractAtom.odp(file, settings),
+      }),
+    }),
+    extractOds: build.mutation<ExtractAtomResponse, ExtractMutationArg>({
+      query: ({ file, settings }: ExtractMutationArg) => ({
+        callback: () => sdk.ExtractAtom.ods(file, settings),
+      }),
+    }),
+    extractOdt: build.mutation<ExtractAtomResponse, ExtractMutationArg>({
+      query: ({ file, settings }: ExtractMutationArg) => ({
+        callback: () => sdk.ExtractAtom.odt(file, settings),
+      }),
+    }),
     extractRtf: build.mutation<ExtractAtomResponse, ExtractMutationArg>({
       query: ({ file, settings }: ExtractMutationArg) => ({
         callback: () => sdk.ExtractAtom.rtf(file, settings),
@@ -102,6 +127,11 @@ export const {
   useExtractPdfsMutation,
   useExtractPngsMutation,
   useExtractPptsMutation,
+  useExtractEmailMutation,
+  useExtractEpubMutation,
+  useExtractOdpMutation,
+  useExtractOdsMutation,
+  useExtractOdtMutation,
   useExtractRtfMutation,
   useExtractTxtMutation,
   useExtractWordDocsMutation,

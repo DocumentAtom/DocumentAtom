@@ -41,6 +41,7 @@ namespace DocumentAtom.Server
         private static TextAtomRouteHandlers _TextAtomRoutes = null;
         private static DocumentAtomRouteHandlers _DocumentAtomRoutes = null;
         private static ImageAtomRouteHandlers _ImageAtomRoutes = null;
+        private static OpenFormatAtomRouteHandlers _OpenFormatAtomRoutes = null;
 
         private static List<string> _Localhost = new List<string>
         {
@@ -216,6 +217,7 @@ namespace DocumentAtom.Server
             _TextAtomRoutes = new TextAtomRouteHandlers(_Context, _AtomRequestProcessor);
             _DocumentAtomRoutes = new DocumentAtomRouteHandlers(_Context, _AtomRequestProcessor);
             _ImageAtomRoutes = new ImageAtomRouteHandlers(_Context, _AtomRequestProcessor);
+            _OpenFormatAtomRoutes = new OpenFormatAtomRouteHandlers(_Context, _AtomRequestProcessor);
 
             _RouteHandlers.ApplyCorsSettingsToWebserverDefaults();
 
@@ -229,7 +231,8 @@ namespace DocumentAtom.Server
                 _RouteHandlers,
                 _TextAtomRoutes,
                 _DocumentAtomRoutes,
-                _ImageAtomRoutes);
+                _ImageAtomRoutes,
+                _OpenFormatAtomRoutes);
             OpenApiRouteRegistrar.ConfigureOpenApi(_RestServer);
 
             Console.WriteLine("Starting REST server on       : " + _Settings.Webserver.Prefix);

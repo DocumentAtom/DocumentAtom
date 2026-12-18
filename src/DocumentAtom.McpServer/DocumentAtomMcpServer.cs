@@ -495,6 +495,10 @@ namespace DocumentAtom.McpServer
             TypeDetectionRegistrations.RegisterHttpTools(_McpHttpServer, _McpSdk, _Serializer);
             WordRegistrations.RegisterHttpTools(_McpHttpServer, _McpSdk, _Serializer);
             XmlRegistrations.RegisterHttpTools(_McpHttpServer, _McpSdk, _Serializer);
+            EmailRegistrations.RegisterHttpTools(_McpHttpServer, _McpSdk, _Serializer);
+            EpubRegistrations.RegisterHttpTools(_McpHttpServer, _McpSdk, _Serializer);
+            OpenDocumentRegistrations.RegisterHttpTools(_McpHttpServer, _McpSdk, _Serializer);
+            MetadataRegistrations.RegisterHttpTools(_McpHttpServer, _McpSdk, _Serializer);
 
             ImageRegistrations.RegisterTcpMethods(_McpTcpServer, _McpSdk, _Serializer);
             CsvRegistrations.RegisterTcpMethods(_McpTcpServer, _McpSdk, _Serializer);
@@ -510,6 +514,10 @@ namespace DocumentAtom.McpServer
             TypeDetectionRegistrations.RegisterTcpMethods(_McpTcpServer, _McpSdk, _Serializer);
             WordRegistrations.RegisterTcpMethods(_McpTcpServer, _McpSdk, _Serializer);
             XmlRegistrations.RegisterTcpMethods(_McpTcpServer, _McpSdk, _Serializer);
+            EmailRegistrations.RegisterTcpMethods(_McpTcpServer, _McpSdk, _Serializer);
+            EpubRegistrations.RegisterTcpMethods(_McpTcpServer, _McpSdk, _Serializer);
+            OpenDocumentRegistrations.RegisterTcpMethods(_McpTcpServer, _McpSdk, _Serializer);
+            MetadataRegistrations.RegisterTcpMethods(_McpTcpServer, _McpSdk, _Serializer);
 
             ImageRegistrations.RegisterWebSocketMethods(_McpWebsocketServer, _McpSdk, _Serializer);
             CsvRegistrations.RegisterWebSocketMethods(_McpWebsocketServer, _McpSdk, _Serializer);
@@ -525,6 +533,10 @@ namespace DocumentAtom.McpServer
             TypeDetectionRegistrations.RegisterWebSocketMethods(_McpWebsocketServer, _McpSdk, _Serializer);
             WordRegistrations.RegisterWebSocketMethods(_McpWebsocketServer, _McpSdk, _Serializer);
             XmlRegistrations.RegisterWebSocketMethods(_McpWebsocketServer, _McpSdk, _Serializer);
+            EmailRegistrations.RegisterWebSocketMethods(_McpWebsocketServer, _McpSdk, _Serializer);
+            EpubRegistrations.RegisterWebSocketMethods(_McpWebsocketServer, _McpSdk, _Serializer);
+            OpenDocumentRegistrations.RegisterWebSocketMethods(_McpWebsocketServer, _McpSdk, _Serializer);
+            MetadataRegistrations.RegisterWebSocketMethods(_McpWebsocketServer, _McpSdk, _Serializer);
         }
 
         private static void ShowHelp()

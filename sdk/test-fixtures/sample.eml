@@ -1,0 +1,23 @@
+Subject: DocumentAtom SDK Test
+From: Alice <alice@example.com>
+To: Bob <bob@example.com>
+Date: Fri, 02 Jan 2026 10:00:00 +0000
+Message-ID: <sample@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="documentatom"
+
+--documentatom
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+This is a sample message for testing the DocumentAtom SDK.
+
+--documentatom
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Content-Disposition: attachment; filename="note.txt"
+MIME-Version: 1.0
+
+Attached text.
+
+--documentatom--

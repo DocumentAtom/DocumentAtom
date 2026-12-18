@@ -7,6 +7,7 @@
     using SerializableDataTables;
     using System.Data;
     using System.Text;
+    using System.Text.Json.Serialization;
 
     /// <summary>
     /// An atom is a small, self-contained unit of content from a document.
@@ -210,6 +211,51 @@
         /// An atom can have both quarks and chunks simultaneously as they are orthogonal concerns.
         /// </summary>
         public List<Chunk> Chunks { get; set; } = null;
+
+        /// <summary>
+        /// The part of the document from which the atom was extracted.
+        /// Null when the processor does not distinguish between parts, in which case the atom is body content.
+        /// Omitted from JSON when null.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public AtomOriginEnum? Origin { get; set; } = null;
+
+        /// <summary>
+        /// Author of the content, for example the author of a comment or the sender of an email message.
+        /// Null when not stated by the document.  Omitted from JSON when null.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string Author { get; set; } = null;
+
+        /// <summary>
+        /// Time at which the content was created, for example the time of a comment or of an email message, as stated by the document.
+        /// Null when not stated by the document.  Omitted from JSON when null.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public DateTime? Created { get; set; } = null;
+
+        /// <summary>
+        /// GUID of the atom to which this atom refers, for example the paragraph that carries a comment or footnote.
+        /// This is distinct from <see cref="ParentGUID"/>, which describes structural hierarchy.
+        /// Null when not applicable or not known.  Omitted from JSON when null.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Guid? ReferenceGUID { get; set; } = null;
+
+        /// <summary>
+        /// Text to which this atom refers, for example the passage that was commented upon.
+        /// Null when not applicable or not known.  Omitted from JSON when null.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string ReferenceText { get; set; } = null;
+
+        /// <summary>
+        /// Name of the attachment from which the atom was extracted.  Nested attachment names are joined using a forward slash.
+        /// The name comes from the document and must not be used as a filesystem path without validation.
+        /// Null when the atom did not come from an attachment.  Omitted from JSON when null.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string SourceName { get; set; } = null;
 
         #endregion
 

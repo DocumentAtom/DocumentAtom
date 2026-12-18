@@ -59,7 +59,7 @@ namespace DocumentAtom.Server
                 return;
             }
 
-            using (ImageContentExtractor ice = new ImageContentExtractor(_Context.Settings.Tesseract.DataDirectory, _Context.Settings.Tesseract.Language))
+            using (ImageContentExtractor ice = new ImageContentExtractor(_Context.Settings.Tesseract.DataDirectory, _Processor.GetLanguage(apiSettings)))
             {
                 ExtractionResult er = ice.ExtractContent(data);
                 ctx.Response.StatusCode = 200;

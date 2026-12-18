@@ -33,7 +33,8 @@ namespace DocumentAtom.McpServer.Registrations
                     properties = new
                     {
                         data = new { type = "string", description = "Base64-encoded Word document data" },
-                        extractOcr = new { type = "boolean", description = "Whether to extract text from images using OCR (default: false)" }
+                        extractOcr = new { type = "boolean", description = "Whether to extract text from images using OCR (default: false)" },
+                        tesseractLanguage = new { type = "string", description = "Tesseract languages for OCR, for example eng or eng+deu (default: the language configured on the DocumentAtom server)" }
                     },
                     required = new[] { "data" }
                 },
@@ -45,9 +46,7 @@ namespace DocumentAtom.McpServer.Registrations
 
                     string base64Data = dataProp.GetString() ?? throw new ArgumentException("Word document data cannot be null");
                     byte[] wordData = Convert.FromBase64String(base64Data);
-                    ApiProcessorSettings? settings = DocumentAtomMcpServerHelpers.GetBoolOrDefault(args.ToJsonElement(), "extractOcr", false)
-                        ? new ApiProcessorSettings { ExtractAtomsFromImages = true }
-                        : null;
+                    ApiProcessorSettings? settings = DocumentAtomMcpServerHelpers.GetOcrSettings(args.ToJsonElement());
 
                     List<Atom> atoms = sdk.Atom.ProcessWord(wordData, settings).GetAwaiter().GetResult();
                     return serializer.SerializeJson(atoms, true);
@@ -74,9 +73,7 @@ namespace DocumentAtom.McpServer.Registrations
 
                 string base64Data = dataProp.GetString() ?? throw new ArgumentException("Word document data cannot be null");
                 byte[] wordData = Convert.FromBase64String(base64Data);
-                ApiProcessorSettings? settings = DocumentAtomMcpServerHelpers.GetBoolOrDefault(args.ToJsonElement(), "extractOcr", false)
-                    ? new ApiProcessorSettings { ExtractAtomsFromImages = true }
-                    : null;
+                ApiProcessorSettings? settings = DocumentAtomMcpServerHelpers.GetOcrSettings(args.ToJsonElement());
 
                 List<Atom> atoms = sdk.Atom.ProcessWord(wordData, settings).GetAwaiter().GetResult();
                 return serializer.SerializeJson(atoms, true);
@@ -103,9 +100,7 @@ namespace DocumentAtom.McpServer.Registrations
 
                 string base64Data = dataProp.GetString() ?? throw new ArgumentException("Word document data cannot be null");
                 byte[] wordData = Convert.FromBase64String(base64Data);
-                ApiProcessorSettings? settings = DocumentAtomMcpServerHelpers.GetBoolOrDefault(args.ToJsonElement(), "extractOcr", false)
-                    ? new ApiProcessorSettings { ExtractAtomsFromImages = true }
-                    : null;
+                ApiProcessorSettings? settings = DocumentAtomMcpServerHelpers.GetOcrSettings(args.ToJsonElement());
 
                 List<Atom> atoms = sdk.Atom.ProcessWord(wordData, settings).GetAwaiter().GetResult();
                 return serializer.SerializeJson(atoms, true);

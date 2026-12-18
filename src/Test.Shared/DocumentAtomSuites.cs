@@ -69,6 +69,17 @@ namespace DocumentAtom.Testing.Shared
 
             // Binary document processors
             DocumentProcessorSuites.Build(),
+            OfficeContentSuites.SpeakerNotes(),
+            OfficeContentSuites.WordAnnotations(),
+            OfficeContentSuites.Metadata(),
+            OfficeContentSuites.OcrLanguage(),
+            EmailSuites.Detection(),
+            EmailSuites.Messages(),
+            OpenFormatSuites.Epub(),
+            OpenFormatSuites.OpenDocument(),
+
+            // Server
+            ServerSuites.Settings(),
 
             // MCP server adapters
             McpServerSuites.Parameters(),

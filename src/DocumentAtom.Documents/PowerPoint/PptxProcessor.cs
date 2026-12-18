@@ -4,14 +4,14 @@
     using System.Collections.Generic;
     using System.Data;
     using System.IO;
-    using System.IO.Compression;
     using System.Linq;
     using System.Text;
-    using System.Xml;
     using DocumentAtom.Core;
     using DocumentAtom.Core.Atoms;
     using DocumentAtom.Core.Enums;
     using DocumentAtom.Core.Helpers;
+    using DocumentAtom.Core.Archive;
+    using DocumentAtom.Documents.Helpers;
     using DocumentAtom.Documents.Image;
     using DocumentFormat.OpenXml;
     using DocumentFormat.OpenXml.Packaging;
@@ -54,9 +54,6 @@
         private PptxProcessorSettings _ProcessorSettings = new PptxProcessorSettings();
         private ImageProcessorSettings _ImageProcessorSettings = null;
         private ImageProcessor _ImageProcessor = null;
-
-        private const string _MetadataFile = "docProps/core.xml";
-        private const string _MetadataXPath = "/cp:coreProperties";
 
         private bool _Disposed = false;
 
@@ -148,41 +145,7 @@
         {
             if (String.IsNullOrEmpty(filename)) throw new ArgumentNullException(nameof(filename));
 
-            Dictionary<string, string> ret = new Dictionary<string, string>();
-
-            try
-            {
-                using (ZipArchive archive = ZipFile.OpenRead(filename))
-                {
-                    archive.ExtractToDirectory(_ProcessorSettings.TempDirectory);
-                    if (File.Exists(_ProcessorSettings.TempDirectory + _MetadataFile))
-                    {
-                        XmlDocument xmlDoc = new XmlDocument();
-                        xmlDoc.PreserveWhitespace = true;
-                        xmlDoc.Load(_ProcessorSettings.TempDirectory + _MetadataFile);
-
-                        foreach (XmlNode node in xmlDoc.ChildNodes)
-                        {
-                            if (node.NodeType != XmlNodeType.Element) continue;
-
-                            if (node.HasChildNodes)
-                            {
-                                foreach (XmlNode child in node.ChildNodes)
-                                {
-                                    ret.Add(child.LocalName, child.InnerText);
-                                }
-                            }
-                        }
-                    }
-
-                    return ret;
-                }
-            }
-            finally
-            {
-                FileHelper.RecursiveDelete(_ProcessorSettings.TempDirectoryInfo, true);
-                Directory.Delete(_ProcessorSettings.TempDirectory, true);
-            }
+            return OfficeMetadataReader.Read(filename, _ProcessorSettings);
         }
 
         #endregion
@@ -238,6 +201,8 @@
         private IEnumerable<Atom> ProcessFile(string filename)
         {
             if (String.IsNullOrEmpty(filename)) throw new ArgumentNullException(nameof(filename));
+
+            BoundedZipArchive.Validate(filename, _ProcessorSettings);
 
             int position = 0;
 
@@ -366,6 +331,18 @@
                         }
                     }
 
+                    // Process speaker notes
+                    if (_ProcessorSettings.IncludeSpeakerNotes)
+                    {
+                        foreach (string note in ExtractSpeakerNotes(slidePart))
+                        {
+                            Atom atom = AtomFactory.FromText(note, AtomOriginEnum.Notes);
+                            atom.PageNumber = slideNumber;
+                            atom.Position = position++;
+                            yield return atom;
+                        }
+                    }
+
                     slideNumber++;
                 }
             }
@@ -437,6 +414,45 @@
                     {
                         yield return text;
                     }
+                }
+            }
+        }
+
+        private IEnumerable<string> ExtractSpeakerNotes(SlidePart slidePart)
+        {
+            IEnumerable<Shape> shapes = slidePart.NotesSlidePart?.NotesSlide?.CommonSlideData?.ShapeTree?.Descendants<Shape>();
+            if (shapes == null) yield break;
+
+            foreach (Shape shape in shapes)
+            {
+                PlaceholderValues? placeholderType = shape.NonVisualShapeProperties?
+                    .ApplicationNonVisualDrawingProperties?
+                    .PlaceholderShape?.Type?.Value;
+
+                // Skip page furniture, which is not part of what the presenter wrote
+                if (placeholderType == PlaceholderValues.SlideNumber ||
+                    placeholderType == PlaceholderValues.DateAndTime ||
+                    placeholderType == PlaceholderValues.Header ||
+                    placeholderType == PlaceholderValues.Footer ||
+                    placeholderType == PlaceholderValues.SlideImage)
+                {
+                    continue;
+                }
+
+                if (shape.TextBody == null) continue;
+
+                foreach (DocumentFormat.OpenXml.Drawing.Paragraph paragraph in shape.TextBody.Elements<DocumentFormat.OpenXml.Drawing.Paragraph>())
+                {
+                    StringBuilder sb = new StringBuilder();
+                    foreach (OpenXmlElement element in paragraph.Elements())
+                    {
+                        if (element is DocumentFormat.OpenXml.Drawing.Run run) sb.Append(run.Text?.Text);
+                        else if (element is DocumentFormat.OpenXml.Drawing.Field field) sb.Append(field.Text?.Text);
+                        else if (element is DocumentFormat.OpenXml.Drawing.Break) sb.Append('\n');
+                    }
+
+                    string text = sb.ToString().Trim();
+                    if (!string.IsNullOrEmpty(text)) yield return text;
                 }
             }
         }

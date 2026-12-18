@@ -4,6 +4,403 @@
         <name>DocumentAtom.Documents</name>
     </assembly>
     <members>
+        <member name="T:DocumentAtom.Documents.Email.AttachmentBudget">
+            <summary>
+            Amount of attachment processing that remains, shared by a message and every message nested within it.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.AttachmentBudget.Count">
+            <summary>
+            Attachments.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.AttachmentBudget.Bytes">
+            <summary>
+            Bytes.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.AttachmentBudget.ArchiveBytes">
+            <summary>
+            Decompressed bytes, for archive-based attachments.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.AttachmentBudget.UnlimitedArchiveBytes">
+            <summary>
+            True if decompressed bytes are not limited.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.AttachmentBudget.#ctor(DocumentAtom.Documents.Email.EmailProcessorSettings)">
+            <summary>
+            Instantiate.
+            </summary>
+            <param name="settings">Settings.</param>
+        </member>
+        <member name="T:DocumentAtom.Documents.Email.AttachmentProcessorFactory">
+            <summary>
+            Selects the processor for an email attachment.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.AttachmentProcessorFactory.#ctor(DocumentAtom.Documents.Email.EmailProcessorSettings,DocumentAtom.Documents.Image.ImageProcessorSettings)">
+            <summary>
+            Instantiate.
+            </summary>
+            <param name="settings">Email processor settings.</param>
+            <param name="imageSettings">Image processor settings, if text is to be extracted from images.</param>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.AttachmentProcessorFactory.IsMessage(DocumentAtom.Documents.Email.EmailAttachment,System.Byte[])">
+            <summary>
+            Determine whether an attachment is itself an email message.
+            </summary>
+            <param name="attachment">Attachment.</param>
+            <param name="data">Attachment data.</param>
+            <returns>True if the attachment is a message.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.AttachmentProcessorFactory.Create(DocumentAtom.Documents.Email.EmailAttachment,System.Byte[],DocumentAtom.Documents.Email.AttachmentBudget)">
+            <summary>
+            Create a processor.
+            </summary>
+            <param name="attachment">Attachment.</param>
+            <param name="data">Attachment data.</param>
+            <param name="budget">Budget, from which the decompressed size of archive-based attachments is deducted.</param>
+            <returns>Processor.</returns>
+            <exception cref="T:System.NotSupportedException">Thrown when the format is not supported.</exception>
+        </member>
+        <member name="T:DocumentAtom.Documents.Email.CompressedRtf">
+            <summary>
+            Decompresses the rich text bodies of Outlook messages, as described by MS-OXRTFCP.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.CompressedRtf.Decompress(System.Byte[])">
+            <summary>
+            Decompress data.
+            Each input byte yields at most a few output bytes, so the output cannot be disproportionately large.
+            </summary>
+            <param name="data">Data.</param>
+            <returns>Rich text.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the data is malformed.</exception>
+        </member>
+        <member name="T:DocumentAtom.Documents.Email.EmailAttachment">
+            <summary>
+            Attachment to an email message.
+            Content is read on demand so that attachments beyond the configured limits are never decoded.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailAttachment.Name">
+            <summary>
+            Name.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailAttachment.ContentType">
+            <summary>
+            Content type, if stated.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailAttachment.ReadData">
+            <summary>
+            Reads the content.  Null if the attachment is a message.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailAttachment.ReadMessage">
+            <summary>
+            Reads the attached message.  Null if the attachment is not a message.
+            </summary>
+        </member>
+        <member name="T:DocumentAtom.Documents.Email.EmailBody">
+            <summary>
+            One section of the body of an email message, in one or more equivalent forms.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailBody.Text">
+            <summary>
+            Plain text form.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailBody.Html">
+            <summary>
+            HTML form.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailBody.Rtf">
+            <summary>
+            Rich text form.
+            </summary>
+        </member>
+        <member name="T:DocumentAtom.Documents.Email.EmailContent">
+            <summary>
+            Content of an email message, independent of the format in which it was stored.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailContent.Subject">
+            <summary>
+            Subject.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailContent.From">
+            <summary>
+            Sender.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailContent.To">
+            <summary>
+            Primary recipients.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailContent.Cc">
+            <summary>
+            Carbon copy recipients.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailContent.Date">
+            <summary>
+            Date.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailContent.MessageId">
+            <summary>
+            Message identifier.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailContent.InReplyTo">
+            <summary>
+            Identifier of the message to which this message replies.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailContent.References">
+            <summary>
+            Identifiers of the earlier messages in the conversation.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailContent.Bodies">
+            <summary>
+            Body sections, in order.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailContent.Attachments">
+            <summary>
+            Attachments, in order.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.EmailContent.GetHeaders">
+            <summary>
+            Get the header fields that have values.
+            </summary>
+            <returns>Field names and values, in display order.</returns>
+        </member>
+        <member name="T:DocumentAtom.Documents.Email.EmailProcessor">
+            <summary>
+            Create atoms from email messages in Internet Message Format (.eml) and Microsoft Outlook format (.msg).
+            The first atom has Type set to Meta and Origin set to MessageHeader, and describes the message, with one header field per line in its text.
+            It is followed by the message body, with Origin set to Body, and then by one Meta atom for each attachment, with Origin set to Attachment.
+            When an attachment is in a supported format, the atoms extracted from it are children of its atom.
+            Otherwise, or when it exceeds a limit or cannot be read, the Subtitle of its atom states why it was not processed.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailProcessor.Settings">
+            <summary>
+            Email processor settings.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.EmailProcessor.#ctor(DocumentAtom.Documents.Email.EmailProcessorSettings,DocumentAtom.Documents.Image.ImageProcessorSettings)">
+            <summary>
+            Create atoms from email messages.
+            </summary>
+            <param name="settings">Processor settings.  If null, default settings are used.</param>
+            <param name="imageSettings">Image processor settings.  If null, text is not extracted from images.</param>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.EmailProcessor.Extract(System.String)">
+            <summary>
+            Extract atoms from a file.
+            </summary>
+            <param name="filename">Filename.</param>
+            <returns>Atoms.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the file is not an email message.</exception>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.EmailProcessor.GetMetadata(System.String)">
+            <summary>
+            Retrieve metadata from a file.
+            </summary>
+            <param name="filename">Filename.</param>
+            <returns>Those of the following that the message has: Subject, From, To, Cc, Date, Message-ID, In-Reply-To, References.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the file is not an email message.</exception>
+        </member>
+        <member name="T:DocumentAtom.Documents.Email.EmailProcessorSettings">
+            <summary>
+            Settings for email processor.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailProcessorSettings.BuildHierarchy">
+            <summary>
+            Enable or disable hierarchical structure building.
+            When true, the atoms from each attachment are children of the atom that represents the attachment, and HTML bodies are organized by heading.
+            When false, atoms are returned as a flat list.
+            Default is true.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailProcessorSettings.IncludeAttachments">
+            <summary>
+            Enable or disable attachment processing.
+            When false, attachments are listed but their content is not extracted.
+            Default is true.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailProcessorSettings.MaxAttachmentDepth">
+            <summary>
+            Maximum nesting depth for attachments.
+            A value of 1 processes the attachments of the message, but not the attachments of messages that are themselves attached.
+            Default is 3.  Minimum is 0, which processes no attachments.  Maximum is 10.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailProcessorSettings.MaxAttachmentCount">
+            <summary>
+            Maximum number of attachments to process, including those in nested messages.
+            Default is 100.  Minimum is 0, which processes no attachments.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Email.EmailProcessorSettings.MaxAttachmentBytes">
+            <summary>
+            Maximum total size, in bytes, of the attachments to process, including those in nested messages.
+            Default is 104857600 (100MB).  Minimum is 0, which processes no attachments.
+            The decompressed size of archive-based attachments is limited separately: their total cannot exceed MaxArchiveBytes.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.EmailProcessorSettings.#ctor">
+            <summary>
+            Settings for email processor.
+            </summary>
+        </member>
+        <member name="T:DocumentAtom.Documents.Email.EmlReader">
+            <summary>
+            Reads email messages in Internet Message Format (EML).
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.EmlReader.Read(System.Byte[])">
+            <summary>
+            Read a message.
+            </summary>
+            <param name="data">Data.</param>
+            <returns>Message.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the data is not an email message.</exception>
+        </member>
+        <member name="T:DocumentAtom.Documents.Email.MsgReader">
+            <summary>
+            Reads Microsoft Outlook messages (MSG), as described by MS-OXMSG.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Email.MsgReader.Read(System.Byte[])">
+            <summary>
+            Read a message.
+            </summary>
+            <param name="data">Data.</param>
+            <returns>Message.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the data is not an Outlook message.</exception>
+        </member>
+        <member name="T:DocumentAtom.Documents.Epub.EpubPackage">
+            <summary>
+            Access to the parts of an EPUB file.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Epub.EpubPackage.ContentDocuments">
+            <summary>
+            Archive names of the content documents, in reading order.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Epub.EpubPackage.Images">
+            <summary>
+            Archive names of the raster images.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Epub.EpubPackage.Metadata">
+            <summary>
+            Document metadata.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Epub.EpubPackage.#ctor(System.String,DocumentAtom.Core.ProcessorSettingsBase)">
+            <summary>
+            Open a file.
+            </summary>
+            <param name="filename">Filename.</param>
+            <param name="settings">Processor settings, which supply the archive limits.</param>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the file is malformed.</exception>
+        </member>
+        <member name="M:DocumentAtom.Documents.Epub.EpubPackage.Dispose">
+            <summary>
+            Dispose.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Epub.EpubPackage.ReadText(System.String)">
+            <summary>
+            Read a content document.
+            </summary>
+            <param name="name">Archive name.</param>
+            <returns>Text, or null if the file does not contain the document.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the document is encrypted.</exception>
+        </member>
+        <member name="M:DocumentAtom.Documents.Epub.EpubPackage.ReadImage(System.String)">
+            <summary>
+            Read an image.
+            </summary>
+            <param name="name">Archive name.</param>
+            <returns>Data, or null if the image is missing, empty, or encrypted.</returns>
+        </member>
+        <member name="T:DocumentAtom.Documents.Epub.EpubProcessor">
+            <summary>
+            Create atoms from EPUB publications.
+            Content documents are processed in reading order, and the page number of each atom is the one-based position of its
+            content document in that order.  Images follow the content and have no page number.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Epub.EpubProcessor.Settings">
+            <summary>
+            EPUB processor settings.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Epub.EpubProcessor.#ctor(DocumentAtom.Documents.Epub.EpubProcessorSettings,DocumentAtom.Documents.Image.ImageProcessorSettings)">
+            <summary>
+            Create atoms from EPUB publications.
+            </summary>
+            <param name="settings">Processor settings.  If null, default settings are used.</param>
+            <param name="imageSettings">Image processor settings.  If null, text is not extracted from images.</param>
+        </member>
+        <member name="M:DocumentAtom.Documents.Epub.EpubProcessor.Extract(System.String)">
+            <summary>
+            Extract atoms from a file.
+            </summary>
+            <param name="filename">Filename.</param>
+            <returns>Atoms.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the file is malformed, encrypted, or exceeds a limit.</exception>
+        </member>
+        <member name="M:DocumentAtom.Documents.Epub.EpubProcessor.GetMetadata(System.String)">
+            <summary>
+            Retrieve metadata from a file.
+            </summary>
+            <param name="filename">Filename.</param>
+            <returns>Property names and values, using the names in the file, such as title, creator, language, and dcterms:modified.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the file is malformed.</exception>
+        </member>
+        <member name="M:DocumentAtom.Documents.Epub.EpubProcessor.Dispose(System.Boolean)">
+            <summary>
+            Dispose.
+            </summary>
+            <param name="disposing">Disposing.</param>
+        </member>
+        <member name="T:DocumentAtom.Documents.Epub.EpubProcessorSettings">
+            <summary>
+            Settings for EPUB processor.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Epub.EpubProcessorSettings.BuildHierarchy">
+            <summary>
+            Enable or disable hierarchical structure building.
+            When true, the atoms within each content document are organized in a tree structure based on headings.
+            When false, atoms are returned as a flat list.
+            Default is true.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Epub.EpubProcessorSettings.#ctor">
+            <summary>
+            Settings for EPUB processor.
+            </summary>
+        </member>
         <member name="T:DocumentAtom.Documents.Excel.CellData">
             <summary>
             Represents cell data with row index and value information.
@@ -236,6 +633,127 @@
             Settings for Microsoft Excel .xlsx processor.
             </summary>
         </member>
+        <member name="T:DocumentAtom.Documents.Helpers.AtomFactory">
+            <summary>
+            Creates atoms with their length and hashes populated.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.AtomFactory.FromText(System.String,System.Nullable{DocumentAtom.Core.Enums.AtomOriginEnum})">
+            <summary>
+            Create a text atom.
+            </summary>
+            <param name="text">Text.</param>
+            <param name="origin">Origin, if any.</param>
+            <returns>Atom.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.AtomFactory.FromTitle(System.String)">
+            <summary>
+            Create a text atom whose content is a title, as presentation processors do for slide titles.
+            </summary>
+            <param name="title">Title.</param>
+            <returns>Atom.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.AtomFactory.FromSubtitle(System.String)">
+            <summary>
+            Create a text atom whose content is a subtitle, as presentation processors do for slide subtitles.
+            </summary>
+            <param name="subtitle">Subtitle.</param>
+            <returns>Atom.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.AtomFactory.FromList(System.Collections.Generic.List{System.String},System.Boolean)">
+            <summary>
+            Create a list atom.
+            </summary>
+            <param name="items">Items.</param>
+            <param name="ordered">True if the list is ordered.</param>
+            <returns>Atom.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.AtomFactory.FromTable(System.Collections.Generic.List{System.Collections.Generic.List{System.String}},System.Boolean)">
+            <summary>
+            Create a table atom.
+            </summary>
+            <param name="rows">Rows.  Rows can have differing lengths.</param>
+            <param name="firstRowIsHeader">True if the first row supplies the column names.</param>
+            <returns>Atom.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.AtomFactory.FromBinary(System.Byte[])">
+            <summary>
+            Create a binary atom.
+            </summary>
+            <param name="data">Data.</param>
+            <returns>Atom.</returns>
+        </member>
+        <member name="T:DocumentAtom.Documents.Helpers.AtomHierarchy">
+            <summary>
+            Arranges flat lists of atoms into trees.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.AtomHierarchy.ByHeading(System.Collections.Generic.List{DocumentAtom.Core.Atoms.Atom})">
+            <summary>
+            Nest atoms beneath the heading that precedes them.
+            </summary>
+            <param name="atoms">Atoms in reading order.</param>
+            <returns>Root-level atoms.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.AtomHierarchy.ByPage(System.Collections.Generic.List{DocumentAtom.Core.Atoms.Atom})">
+            <summary>
+            Nest atoms beneath the first atom that has the same page number.
+            </summary>
+            <param name="atoms">Atoms in reading order.</param>
+            <returns>Root-level atoms.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.AtomHierarchy.AddChild(DocumentAtom.Core.Atoms.Atom,DocumentAtom.Core.Atoms.Atom)">
+            <summary>
+            Add a child atom.
+            </summary>
+            <param name="parent">Parent.</param>
+            <param name="child">Child.</param>
+        </member>
+        <member name="T:DocumentAtom.Documents.Helpers.DocumentDate">
+            <summary>
+            Parses dates found in documents.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.DocumentDate.Parse(System.String)">
+            <summary>
+            Parse an ISO 8601 date.
+            </summary>
+            <param name="value">Value.</param>
+            <returns>Date, in UTC if the value states a time zone, or null if the value is missing or malformed.</returns>
+        </member>
+        <member name="T:DocumentAtom.Documents.Helpers.HtmlContent">
+            <summary>
+            Extracts atoms from HTML that is embedded in another kind of document.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.HtmlContent.Extract(System.String)">
+            <summary>
+            Extract atoms.
+            </summary>
+            <param name="html">HTML.</param>
+            <returns>Flat list of atoms in reading order.</returns>
+        </member>
+        <member name="T:DocumentAtom.Documents.Helpers.OfficeMetadataReader">
+            <summary>
+            Reads the core properties of Office Open XML documents.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.OfficeMetadataReader.Read(System.String,DocumentAtom.Core.ProcessorSettingsBase)">
+            <summary>
+            Read the core properties.
+            </summary>
+            <param name="filename">Filename.</param>
+            <param name="settings">Processor settings, which supply the archive limits.</param>
+            <returns>Property names and values.  Empty if the document has no core properties.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.Helpers.OfficeMetadataReader.ReadApplication(System.String,DocumentAtom.Core.ProcessorSettingsBase)">
+            <summary>
+            Read the name of the application that created the document.
+            </summary>
+            <param name="filename">Filename.</param>
+            <param name="settings">Processor settings, which supply the archive limits.</param>
+            <returns>Application name, or null if not stated.</returns>
+        </member>
         <member name="T:DocumentAtom.Documents.Image.ImageProcessor">
             <summary>
             Create atoms from images.  Use of this processor requires that Tesseract be installed on the host.
@@ -278,13 +796,16 @@
             <summary>
             Tesseract data directory (the tessdata folder).
             On Windows, the folder is usually in C:\Program Files\Tesseract-OCR\tessdata or C:\Program Files(x86)\Tesseract-OCR\tessdata.
-            On Ubuntu, the folder is usually in /usr/share/tesseract-ocr/4.00/tessdata or /usr/local/share/tessdata.
+            On Ubuntu, the folder is usually in /usr/share/tesseract-ocr/5/tessdata, /usr/share/tesseract-ocr/4.00/tessdata, or /usr/local/share/tessdata.
+            The default is C:\Program Files\Tesseract-OCR\tessdata on Windows, and the first of the usual folders that exists on other platforms.
             On Mac, the folder is usually in /usr/local/share/tessdata or /opt/homebrew/share/tessdata.
             </summary>
         </member>
         <member name="P:DocumentAtom.Documents.Image.ImageProcessorSettings.TesseractLanguage">
             <summary>
             Tesseract trained language file, i.e. {language}.traineddata in the tessdata folder.
+            Several languages can be combined using a plus sign, for example eng+deu.
+            Default value is eng.
             </summary>
         </member>
         <member name="P:DocumentAtom.Documents.Image.ImageProcessorSettings.LineThreshold">
@@ -371,6 +892,31 @@
             Settings for image processor.  Use of this processor requires that Tesseract be installed on the host.
             </summary>
         </member>
+        <member name="T:DocumentAtom.Documents.Metadata.DocumentMetadataReader">
+            <summary>
+            Reads document-level metadata, such as title, author, and dates, after detecting the document type.
+            Supports DOCX, XLSX, PPTX, PDF, RTF, ODT, ODS, ODP, EPUB, EML, and MSG.
+            Methods are thread safe.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Metadata.DocumentMetadataReader.Read(System.Byte[])">
+            <summary>
+            Read metadata from a byte array.
+            </summary>
+            <param name="data">Document data.</param>
+            <returns>Metadata.  For types that are not supported, only the type is populated.  Never null.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when data is null or empty.</exception>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the document is malformed.</exception>
+        </member>
+        <member name="M:DocumentAtom.Documents.Metadata.DocumentMetadataReader.Read(System.String)">
+            <summary>
+            Read metadata from a file.
+            </summary>
+            <param name="filename">Filename.</param>
+            <returns>Metadata.  For types that are not supported, only the type is populated.  Never null.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when filename is null or empty.</exception>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the document is malformed.</exception>
+        </member>
         <member name="T:DocumentAtom.Documents.Ocr.ExtractionResult">
             <summary>
             Extraction result.
@@ -455,7 +1001,10 @@
             For MacOS, the folder is generally /usr/local/share/tessdata or /opt/local/share/tessdata.
             For Linux, the folder is generally /usr/share/tessdata or /usr/local/share/tessdata.
             </param>
-            <param name="languageFile">The default language file to use.  Defaults to eng.  This file, with extension .traineddata, must exist in the data directory.</param>
+            <param name="languageFile">The language to use.  Defaults to eng.  Several languages can be combined using a plus sign, for example eng+deu.
+            For each language, a file with extension .traineddata must exist in the data directory.</param>
+            <exception cref="T:System.ArgumentException">Thrown when the language is malformed.</exception>
+            <exception cref="T:System.IO.FileNotFoundException">Thrown when a language file does not exist.  The message names the file.</exception>
         </member>
         <member name="M:DocumentAtom.Documents.Ocr.ImageContentExtractor.Dispose(System.Boolean)">
             <summary>
@@ -530,6 +1079,29 @@
             Table structure.
             </summary>
         </member>
+        <member name="T:DocumentAtom.Documents.Ocr.TesseractEngineFactory">
+            <summary>
+            Creates Tesseract engines after verifying that the requested languages are installed.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Ocr.TesseractEngineFactory.Create(System.String,System.String)">
+            <summary>
+            Create an engine.
+            </summary>
+            <param name="dataDirectory">Tesseract data directory.</param>
+            <param name="language">Language, or several languages separated by a plus sign.</param>
+            <returns>Engine.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.Ocr.TesseractEngineFactory.Validate(System.String,System.String)">
+            <summary>
+            Verify that languages are well formed and installed.
+            </summary>
+            <param name="dataDirectory">Tesseract data directory.</param>
+            <param name="language">Language, or several languages separated by a plus sign.</param>
+            <exception cref="T:System.ArgumentException">Thrown when a language name is malformed.</exception>
+            <exception cref="T:System.IO.DirectoryNotFoundException">Thrown when the data directory does not exist.</exception>
+            <exception cref="T:System.IO.FileNotFoundException">Thrown when a language file does not exist.</exception>
+        </member>
         <member name="T:DocumentAtom.Documents.Ocr.TextElement">
             <summary>
             Text element.
@@ -553,6 +1125,298 @@
         <member name="M:DocumentAtom.Documents.Ocr.TextElement.#ctor">
             <summary>
             Text element.
+            </summary>
+        </member>
+        <member name="T:DocumentAtom.Documents.OpenDocument.OdpProcessor">
+            <summary>
+            Create atoms from OpenDocument presentation (.odp) documents.
+            Page numbers are slide numbers.  Speaker notes and comments follow the content of each slide.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OdpProcessor.Settings">
+            <summary>
+            Odp processor settings.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OdpProcessor.#ctor(DocumentAtom.Documents.OpenDocument.OdpProcessorSettings,DocumentAtom.Documents.Image.ImageProcessorSettings)">
+            <summary>
+            Create atoms from OpenDocument presentation (.odp) documents.
+            </summary>
+            <param name="settings">Processor settings.  If null, default settings are used.</param>
+            <param name="imageSettings">Image processor settings.  If null, text is not extracted from images.</param>
+        </member>
+        <member name="T:DocumentAtom.Documents.OpenDocument.OdpProcessorSettings">
+            <summary>
+            Settings for OpenDocument presentation (.odp) processor.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OdpProcessorSettings.IncludeSpeakerNotes">
+            <summary>
+            Enable or disable extraction of speaker notes.
+            When true, the notes for each slide are returned after the content of the slide, with the page number of the slide
+            and with Origin set to Notes.
+            Default is true.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OdpProcessorSettings.#ctor">
+            <summary>
+            Settings for OpenDocument presentation (.odp) processor.
+            </summary>
+        </member>
+        <member name="T:DocumentAtom.Documents.OpenDocument.OdsProcessor">
+            <summary>
+            Create atoms from OpenDocument spreadsheet (.ods) documents.
+            Each sheet is returned as a table, with the sheet number as the page number, followed by its images and comments.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OdsProcessor.Settings">
+            <summary>
+            Ods processor settings.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OdsProcessor.#ctor(DocumentAtom.Documents.OpenDocument.OdsProcessorSettings,DocumentAtom.Documents.Image.ImageProcessorSettings)">
+            <summary>
+            Create atoms from OpenDocument spreadsheet (.ods) documents.
+            </summary>
+            <param name="settings">Processor settings.  If null, default settings are used.</param>
+            <param name="imageSettings">Image processor settings.  If null, text is not extracted from images.</param>
+        </member>
+        <member name="T:DocumentAtom.Documents.OpenDocument.OdsProcessorSettings">
+            <summary>
+            Settings for OpenDocument spreadsheet (.ods) processor.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OdsProcessorSettings.#ctor">
+            <summary>
+            Settings for OpenDocument spreadsheet (.ods) processor.
+            </summary>
+        </member>
+        <member name="T:DocumentAtom.Documents.OpenDocument.OdtProcessor">
+            <summary>
+            Create atoms from OpenDocument text (.odt) documents.
+            Headings, paragraphs, lists, tables, and images are returned in reading order, followed by footnotes, endnotes, and comments.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OdtProcessor.Settings">
+            <summary>
+            Odt processor settings.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OdtProcessor.#ctor(DocumentAtom.Documents.OpenDocument.OdtProcessorSettings,DocumentAtom.Documents.Image.ImageProcessorSettings)">
+            <summary>
+            Create atoms from OpenDocument text (.odt) documents.
+            </summary>
+            <param name="settings">Processor settings.  If null, default settings are used.</param>
+            <param name="imageSettings">Image processor settings.  If null, text is not extracted from images.</param>
+        </member>
+        <member name="T:DocumentAtom.Documents.OpenDocument.OdtProcessorSettings">
+            <summary>
+            Settings for OpenDocument text (.odt) processor.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OdtProcessorSettings.IncludeFootnotes">
+            <summary>
+            Enable or disable extraction of footnotes.
+            When true, footnotes are returned after the document body with Origin set to Footnote.
+            Default is true.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OdtProcessorSettings.IncludeEndnotes">
+            <summary>
+            Enable or disable extraction of endnotes.
+            When true, endnotes are returned after the document body with Origin set to Endnote.
+            Default is true.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OdtProcessorSettings.#ctor">
+            <summary>
+            Settings for OpenDocument text (.odt) processor.
+            </summary>
+        </member>
+        <member name="T:DocumentAtom.Documents.OpenDocument.OpenDocumentContentReader">
+            <summary>
+            Converts OpenDocument content to atoms in reading order.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OpenDocumentContentReader.Atoms">
+            <summary>
+            Body atoms, in reading order.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OpenDocumentContentReader.Annotations">
+            <summary>
+            Comments, footnotes, and endnotes, in the order in which they are referenced.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OpenDocumentContentReader.PageNumber">
+            <summary>
+            Page number to assign to atoms, if any.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentContentReader.#ctor(DocumentAtom.Documents.OpenDocument.OpenDocumentPackage,System.Int32)">
+            <summary>
+            Instantiate.
+            </summary>
+            <param name="package">Package.</param>
+            <param name="maxTableCells">Maximum number of cells in the tables of the document.</param>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentContentReader.ReadBlocks(System.Xml.Linq.XElement)">
+            <summary>
+            Read the block-level content of an element.
+            </summary>
+            <param name="container">Element.</param>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentContentReader.ReadDrawing(System.Xml.Linq.XElement)">
+            <summary>
+            Read a shape, picture, table, or group from a drawing.
+            </summary>
+            <param name="drawing">Element.</param>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentContentReader.ReadText(System.Xml.Linq.XElement)">
+            <summary>
+            Read the text of an element, with one line per paragraph.
+            </summary>
+            <param name="container">Element.</param>
+            <returns>Text.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentContentReader.ReadTable(System.Xml.Linq.XElement,System.Boolean,System.Collections.Generic.List{System.Int32})">
+            <summary>
+            Read the cells of a table.
+            Repeated cells and rows are expanded, trailing empty cells are removed, and optionally empty rows are removed.
+            </summary>
+            <param name="table">Table element.</param>
+            <param name="skipEmptyRows">True to remove empty rows.</param>
+            <param name="rowNumbers">Receives the one-based row number of each row that is returned.</param>
+            <returns>Rows.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the table exceeds the cell limit.</exception>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentContentReader.AddAtom(DocumentAtom.Core.Atoms.Atom)">
+            <summary>
+            Add an atom, along with the annotations and drawings found while reading its text.
+            </summary>
+            <param name="atom">Atom, or null if the text was empty.</param>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentContentReader.GetColumnName(System.Int32)">
+            <summary>
+            Get the name of a spreadsheet column.
+            </summary>
+            <param name="index">Zero-based column index.</param>
+            <returns>Column name, such as A or AB.</returns>
+        </member>
+        <member name="T:DocumentAtom.Documents.OpenDocument.OpenDocumentNames">
+            <summary>
+            XML namespaces used by OpenDocument files.
+            </summary>
+        </member>
+        <member name="T:DocumentAtom.Documents.OpenDocument.OpenDocumentPackage">
+            <summary>
+            Access to the parts of an OpenDocument file.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OpenDocumentPackage.CellsRead">
+            <summary>
+            Number of table cells read so far.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentPackage.#ctor(System.String,DocumentAtom.Core.ProcessorSettingsBase)">
+            <summary>
+            Open a file.
+            </summary>
+            <param name="filename">Filename.</param>
+            <param name="settings">Processor settings, which supply the archive limits.</param>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentPackage.Dispose">
+            <summary>
+            Dispose.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentPackage.ReadBody(System.String)">
+            <summary>
+            Read the body of the document.
+            </summary>
+            <param name="kind">Name of the body element: text, spreadsheet, or presentation.</param>
+            <returns>Body element.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the file is encrypted, malformed, or a different kind of document.</exception>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentPackage.ReadMetadata">
+            <summary>
+            Read document metadata.
+            </summary>
+            <returns>Property names and values.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentPackage.ReadPicture(System.String)">
+            <summary>
+            Read a picture.
+            </summary>
+            <param name="href">Reference from the document.</param>
+            <returns>Data, or null if the picture is not stored in the file.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentPackage.IsOrderedListStyle(System.String)">
+            <summary>
+            Determine whether a list style numbers its items.
+            </summary>
+            <param name="style">List style name.</param>
+            <returns>True if the list is ordered.</returns>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentPackage.GetStyleHeadingLevel(System.String)">
+            <summary>
+            Get the heading level implied by a paragraph style.
+            </summary>
+            <param name="style">Paragraph style name.</param>
+            <returns>1 for titles, 2 for subtitles, otherwise null.</returns>
+        </member>
+        <member name="T:DocumentAtom.Documents.OpenDocument.OpenDocumentProcessorBase">
+            <summary>
+            Base class for the OpenDocument processors.  Do not use directly.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentProcessorBase.Extract(System.String)">
+            <summary>
+            Extract atoms from a file.
+            </summary>
+            <param name="filename">Filename.</param>
+            <returns>Atoms.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the file is malformed, encrypted, or exceeds a limit.</exception>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentProcessorBase.GetMetadata(System.String)">
+            <summary>
+            Retrieve metadata from a file.
+            </summary>
+            <param name="filename">Filename.</param>
+            <returns>Property names and values, using the names in the file, such as title, creator, creation-date, and date.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when the file is malformed.</exception>
+        </member>
+        <member name="M:DocumentAtom.Documents.OpenDocument.OpenDocumentProcessorBase.Dispose(System.Boolean)">
+            <summary>
+            Dispose.
+            </summary>
+            <param name="disposing">Disposing.</param>
+        </member>
+        <member name="T:DocumentAtom.Documents.OpenDocument.OpenDocumentProcessorSettings">
+            <summary>
+            Settings common to the OpenDocument processors.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OpenDocumentProcessorSettings.BuildHierarchy">
+            <summary>
+            Enable or disable hierarchical structure building.
+            When true, atoms are organized in a tree structure: by heading for text documents, by sheet for spreadsheets, and by slide for presentations.
+            When false, atoms are returned as a flat list.
+            Default is true.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OpenDocumentProcessorSettings.IncludeComments">
+            <summary>
+            Enable or disable extraction of comments.
+            When true, comments are returned with Origin set to Comment.
+            Default is true.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.OpenDocument.OpenDocumentProcessorSettings.MaxTableCells">
+            <summary>
+            Maximum number of cells in the tables and sheets of a document, in total.
+            OpenDocument files can declare a very large table in a few bytes by repeating rows and columns; a document that exceeds the limit is rejected.
+            Default is 5000000.  Minimum is 1.
             </summary>
         </member>
         <member name="T:DocumentAtom.Documents.Pdf.PdfProcessor">
@@ -767,6 +1631,14 @@
             Enable or disable hierarchical structure building.
             When true, atoms will be organized in a tree structure based on slide (page) grouping.
             When false, atoms will be returned as a flat list.
+            Default is true.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.PowerPoint.PptxProcessorSettings.IncludeSpeakerNotes">
+            <summary>
+            Enable or disable extraction of speaker notes.
+            When true, the notes for each slide are returned after the content of the slide, with the page number of the slide
+            and with Origin set to Notes.
             Default is true.
             </summary>
         </member>
@@ -994,6 +1866,18 @@
             <summary>
             Table cell element.
             </summary>
+        </member>
+        <member name="T:DocumentAtom.Documents.RichText.RtfInfoReader">
+            <summary>
+            Reads the information group of rich text documents.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.RichText.RtfInfoReader.Read(System.String)">
+            <summary>
+            Read the information group.
+            </summary>
+            <param name="rtf">Rich text, decoded such that each character holds one byte.</param>
+            <returns>Property names and values.  Empty if the document has no information group.</returns>
         </member>
         <member name="T:DocumentAtom.Documents.RichText.RtfParseContext">
             <summary>
@@ -1297,6 +2181,20 @@
             Text token.
             </summary>
         </member>
+        <member name="T:DocumentAtom.Documents.Word.DocxAnnotationReader">
+            <summary>
+            Reads comments, footnotes, and endnotes from Word documents.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Documents.Word.DocxAnnotationReader.Read(DocumentFormat.OpenXml.Packaging.MainDocumentPart,DocumentAtom.Documents.Word.DocxProcessorSettings,System.Collections.Generic.Dictionary{DocumentFormat.OpenXml.OpenXmlElement,DocumentAtom.Core.Atoms.Atom})">
+            <summary>
+            Read comments, footnotes, and endnotes.
+            </summary>
+            <param name="main">Main document part.</param>
+            <param name="settings">Settings.</param>
+            <param name="anchors">Atoms already created from the document body, by the element from which each was created.</param>
+            <returns>Footnotes, endnotes, then comments.</returns>
+        </member>
         <member name="T:DocumentAtom.Documents.Word.DocxProcessor">
             <summary>
             Create atoms from Microsoft Word .docx documents.
@@ -1386,6 +2284,27 @@
             Enable or disable hierarchical structure building.
             When true, atoms will be organized in a tree structure based on heading styles (Heading 1, Heading 2, etc.).
             When false, atoms will be returned as a flat list.
+            Default is true.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Word.DocxProcessorSettings.IncludeComments">
+            <summary>
+            Enable or disable extraction of comments.
+            When true, comments are returned after the document body with Origin set to Comment.
+            Default is true.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Word.DocxProcessorSettings.IncludeFootnotes">
+            <summary>
+            Enable or disable extraction of footnotes.
+            When true, footnotes are returned after the document body with Origin set to Footnote.
+            Default is true.
+            </summary>
+        </member>
+        <member name="P:DocumentAtom.Documents.Word.DocxProcessorSettings.IncludeEndnotes">
+            <summary>
+            Enable or disable extraction of endnotes.
+            When true, endnotes are returned after the document body with Origin set to Endnote.
             Default is true.
             </summary>
         </member>

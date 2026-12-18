@@ -2,6 +2,46 @@
 
 ## Current Version
 
+v3.4.0
+
+### New Features
+- Email: `.eml` and `.msg` type detection and extraction (`EmailProcessor`, `/atom/email`), including headers, body, and attachments. Attachments are limited by nesting depth, count, and size, and a bad attachment does not fail the message
+- EPUB (`EpubProcessor`, `/atom/epub`) and OpenDocument (`OdtProcessor`, `OdsProcessor`, `OdpProcessor`, `/atom/odt`, `/atom/ods`, `/atom/odp`) extraction
+- PowerPoint speaker notes (`IncludeSpeakerNotes`)
+- Word comments, footnotes, and endnotes (`IncludeComments`, `IncludeFootnotes`, `IncludeEndnotes`)
+- Document metadata: `DocumentMetadataReader`, and the `/metadata` route
+- Optional `Atom` properties `Origin`, `Author`, `Created`, `ReferenceGUID`, `ReferenceText`, and `SourceName`, omitted from JSON when they do not apply
+- `TesseractLanguage` can be set per request, and can combine languages (`eng+deu`)
+- The new formats and settings are available in the MCP server, `DocumentAtom.DataIngestion`, the C#, Python, and TypeScript SDKs, and the OpenAPI document; the new formats are also available in the dashboard
+
+### Fixes
+- `ImageContentExtractor` ignored its language parameter and always used `eng`. A missing language file is now reported by name
+- OCR could drop a word and repeat the first word of its line when the dropped word was taller, such as one that starts with an accented capital
+- RTF metadata: the creation time was always empty, and the title could be taken from unrelated text
+- PDF metadata now includes the creation and modification dates
+- The default `ImageProcessorSettings.TesseractDataDirectory` was a Windows path on every platform. Elsewhere, it is now the first of the usual folders that exists
+- MSG, DOC, XLS, and PPT files, which share a container format, are told apart by their contents
+- The OpenAPI document reported version 3.0.0 regardless of the release
+
+### Security
+- Archive-based files are limited to 512 MB decompressed and 100,000 entries (`MaxArchiveBytes`, `MaxArchiveEntries`)
+- Type detection and metadata extraction no longer unpack archives to disk
+- HTML nested more than 1,000 levels deep is rejected; it could exhaust the stack and end the process
+- `System.Text.Json` is raised to `10.0.16` on .NET 8, as the version brought in by other packages has known vulnerabilities
+
+### Behavior Changes
+- PowerPoint and Word results include notes, comments, footnotes, and endnotes unless turned off
+- A configured Tesseract language other than `eng` now takes effect, and must be installed
+
+### Dependencies
+- Added `MimeKit.Core` `5.1.1` (MIT) to `DocumentAtom.Documents`, to read `.eml` messages
+- `DocumentAtom.Documents` now depends on `DocumentAtom.Text`
+
+### Packaging
+- Bumped NuGet package versions from `3.3.1` to `3.4.0`
+
+## Previous Version
+
 v3.3.0
 
 ### Breaking Changes
@@ -30,8 +70,6 @@ v3.3.0
 
 ### Documentation
 - Updated `MCP_API.md` with the new tool names and the `isError` error model
-
-## Previous Version
 
 v3.2.1
 

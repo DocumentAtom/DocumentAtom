@@ -4,12 +4,15 @@ namespace DocumentAtom.Core.TypeDetection
     using System.Collections.Specialized;
     using System.Diagnostics;
     using System.IO;
-    using System.IO.Compression;
     using System.Linq;
     using System.Text.Json;
     using System.Text;
     using System.Xml;
+    using System.Xml.Linq;
+    using DocumentAtom.Core.Archive;
     using DocumentAtom.Core.Diagnostics;
+    using DocumentAtom.Core.Helpers;
+    using DocumentAtom.Core.Ole;
 
     /// <summary>
     /// DocumentAtom type detector.
@@ -42,6 +45,9 @@ namespace DocumentAtom.Core.TypeDetection
 
         private string _DocxMimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
         private string _DocxExtension = "docx";
+
+        private string _EmlMimeType = "message/rfc822";
+        private string _EmlExtension = "eml";
 
         private string _EpubMimeType = "application/epub+zip";
         private string _EpubExtension = "epub";
@@ -81,6 +87,9 @@ namespace DocumentAtom.Core.TypeDetection
 
         private string _Mp4MimeType = "video/mp4";
         private string _Mp4Extension = "mp4";
+
+        private string _MsgMimeType = "application/vnd.ms-outlook";
+        private string _MsgExtension = "msg";
 
         private string _NumbersMimeType = "application/vnd.apple.numbers";
         private string _NumbersExtension = "numbers";
@@ -153,6 +162,10 @@ namespace DocumentAtom.Core.TypeDetection
 
         private string _XmlMimeType = "text/xml";
         private string _XmlExtension = "xml";
+
+        // Detection reads only small marker files from an archive, so these limits are far above what a real document needs
+        private long _MaxArchiveBytes = 16777216;
+        private int _MaxArchiveEntries = 100000;
 
         private bool _Disposed = false;
 
@@ -248,6 +261,15 @@ namespace DocumentAtom.Core.TypeDetection
 
             try
             {
+                // Messages can carry unencoded 8-bit content, so they are recognized ahead of the binary check
+                if (IsEml(data, contentType))
+                {
+                    tr.MimeType = _EmlMimeType;
+                    tr.Extension = _EmlExtension;
+                    tr.Type = DocumentTypeEnum.Eml;
+                    return tr;
+                }
+
                 bool isBinary = IsBinary(data);
 
                 if (isBinary)
@@ -333,7 +355,12 @@ namespace DocumentAtom.Core.TypeDetection
                         tr.Type = DocumentTypeEnum.Sqlite;
                         return tr;
                     }
-                    // Legacy Office formats
+                    // Formats that share the OLE container: the container directory identifies the format
+                    else if (OleCompoundFile.HasSignature(data) && DetectOleType(data, tr))
+                    {
+                        return tr;
+                    }
+                    // Legacy Office formats, where the container directory could not be read
                     else if (IsDoc(data))
                     {
                         tr.MimeType = _DocMimeType;
@@ -426,63 +453,87 @@ namespace DocumentAtom.Core.TypeDetection
 
                         // Word, Excel, PowerPoint
 
-                        string guid = Guid.NewGuid().ToString();
-
-                        DirectoryInfo dir = UnpackArchive(data, guid, Path.GetFullPath(Path.Combine(_TempDirectory, (guid + "/"))));
-
-                        if (dir == null) return tr;
-
                         try
                         {
-                            if (IsEpub(dir.FullName))
+                            using (BoundedZipArchive archive = new BoundedZipArchive(new MemoryStream(data, false), _MaxArchiveBytes, _MaxArchiveEntries))
                             {
-                                tr.MimeType = _EpubMimeType;
-                                tr.Extension = _EpubExtension;
-                                tr.Type = DocumentTypeEnum.Epub;
-                                return tr;
-                            }
-                            else if (IsOdt(dir.FullName))
-                            {
-                                tr.MimeType = _OdtMimeType;
-                                tr.Extension = _OdtExtension;
-                                tr.Type = DocumentTypeEnum.Odt;
-                                return tr;
-                            }
-                            else if (IsOds(dir.FullName))
-                            {
-                                tr.MimeType = _OdsMimeType;
-                                tr.Extension = _OdsExtension;
-                                tr.Type = DocumentTypeEnum.Ods;
-                                return tr;
-                            }
-                            else if (IsOdp(dir.FullName))
-                            {
-                                tr.MimeType = _OdpMimeType;
-                                tr.Extension = _OdpExtension;
-                                tr.Type = DocumentTypeEnum.Odp;
-                                return tr;
-                            }
-                            else if (IsIworkArchive(dir.FullName))
-                            {
-                                if (IsKeynoteArchive(dir.FullName))
+                                string openDocumentType = GetOpenDocumentType(archive);
+
+                                if (IsEpub(archive))
                                 {
-                                    tr.MimeType = _KeynoteMimeType;
-                                    tr.Extension = _KeynoteExtension;
-                                    tr.Type = DocumentTypeEnum.Keynote;
+                                    tr.MimeType = _EpubMimeType;
+                                    tr.Extension = _EpubExtension;
+                                    tr.Type = DocumentTypeEnum.Epub;
                                     return tr;
                                 }
-                                else if (IsNumbersArchive(dir.FullName))
+                                else if (IsOpenDocumentType(openDocumentType, _OdtMimeType))
                                 {
-                                    tr.MimeType = _NumbersMimeType;
-                                    tr.Extension = _NumbersExtension;
-                                    tr.Type = DocumentTypeEnum.Numbers;
+                                    tr.MimeType = _OdtMimeType;
+                                    tr.Extension = _OdtExtension;
+                                    tr.Type = DocumentTypeEnum.Odt;
                                     return tr;
                                 }
-                                else if (IsPagesArchive(dir.FullName))
+                                else if (IsOpenDocumentType(openDocumentType, _OdsMimeType))
                                 {
-                                    tr.MimeType = _PagesMimeType;
-                                    tr.Extension = _PagesExtension;
-                                    tr.Type = DocumentTypeEnum.Pages;
+                                    tr.MimeType = _OdsMimeType;
+                                    tr.Extension = _OdsExtension;
+                                    tr.Type = DocumentTypeEnum.Ods;
+                                    return tr;
+                                }
+                                else if (IsOpenDocumentType(openDocumentType, _OdpMimeType))
+                                {
+                                    tr.MimeType = _OdpMimeType;
+                                    tr.Extension = _OdpExtension;
+                                    tr.Type = DocumentTypeEnum.Odp;
+                                    return tr;
+                                }
+                                else if (IsIworkArchive(archive))
+                                {
+                                    if (IsKeynoteArchive(archive))
+                                    {
+                                        tr.MimeType = _KeynoteMimeType;
+                                        tr.Extension = _KeynoteExtension;
+                                        tr.Type = DocumentTypeEnum.Keynote;
+                                        return tr;
+                                    }
+                                    else if (IsNumbersArchive(archive))
+                                    {
+                                        tr.MimeType = _NumbersMimeType;
+                                        tr.Extension = _NumbersExtension;
+                                        tr.Type = DocumentTypeEnum.Numbers;
+                                        return tr;
+                                    }
+                                    else if (IsPagesArchive(archive))
+                                    {
+                                        tr.MimeType = _PagesMimeType;
+                                        tr.Extension = _PagesExtension;
+                                        tr.Type = DocumentTypeEnum.Pages;
+                                        return tr;
+                                    }
+                                    else
+                                    {
+                                        return tr;
+                                    }
+                                }
+                                else if (IsExcelArchive(archive))
+                                {
+                                    tr.MimeType = _XlsxMimeType;
+                                    tr.Extension = _XlsxExtension;
+                                    tr.Type = DocumentTypeEnum.Xlsx;
+                                    return tr;
+                                }
+                                else if (IsPowerPointArchive(archive))
+                                {
+                                    tr.MimeType = _PptxMimeType;
+                                    tr.Extension = _PptxExtension;
+                                    tr.Type = DocumentTypeEnum.Pptx;
+                                    return tr;
+                                }
+                                else if (IsWordArchive(archive))
+                                {
+                                    tr.MimeType = _DocxMimeType;
+                                    tr.Extension = _DocxExtension;
+                                    tr.Type = DocumentTypeEnum.Docx;
                                     return tr;
                                 }
                                 else
@@ -490,40 +541,11 @@ namespace DocumentAtom.Core.TypeDetection
                                     return tr;
                                 }
                             }
-                            else if (IsExcelArchive(dir.FullName))
-                            {
-                                tr.MimeType = _XlsxMimeType;
-                                tr.Extension = _XlsxExtension;
-                                tr.Type = DocumentTypeEnum.Xlsx;
-                                return tr;
-                            }
-                            else if (IsPowerPointArchive(dir.FullName))
-                            {
-                                tr.MimeType = _PptxMimeType;
-                                tr.Extension = _PptxExtension;
-                                tr.Type = DocumentTypeEnum.Pptx;
-                                return tr;
-                            }
-                            else if (IsWordArchive(dir.FullName))
-                            {
-                                tr.MimeType = _DocxMimeType;
-                                tr.Extension = _DocxExtension;
-                                tr.Type = DocumentTypeEnum.Docx;
-                                return tr;
-                            }
-                            else
-                            {
-                                return tr;
-                            }
                         }
                         catch (Exception eInner)
                         {
-                            Logger?.Invoke(_Header + "exception while unpacking archive" + Environment.NewLine + eInner.ToString());
+                            Logger?.Invoke(_Header + "exception while reading archive" + Environment.NewLine + eInner.ToString());
                             return tr;
-                        }
-                        finally
-                        {
-                            RecursiveDelete(dir, true);
                         }
 
                         #endregion
@@ -1009,114 +1031,59 @@ namespace DocumentAtom.Core.TypeDetection
             return false;
         }
 
-        private DirectoryInfo UnpackArchive(byte[] data, string guid, string directory)
+        private bool HasOfficeStructure(BoundedZipArchive archive, string directory)
         {
-            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
-
-            try
-            {
-                string tempFile = Path.GetFullPath(Path.Combine(directory, guid));
-
-                File.WriteAllBytes(tempFile, data);
-
-                using (ZipArchive archive = ZipFile.OpenRead(tempFile))
-                {
-                    archive.ExtractToDirectory(directory);
-                }
-
-                File.Delete(tempFile);
-
-                return new DirectoryInfo(directory);
-            }
-            catch (Exception e)
-            {
-                Logger?.Invoke(_Header + "unable to unpack archive:" + Environment.NewLine + e.ToString());
-                return null;
-            }
+            return archive.ContainsDirectory("_rels")
+                && archive.ContainsDirectory("docProps")
+                && archive.ContainsDirectory(directory)
+                && archive.Contains("[Content_Types].xml");
         }
 
-        private void RecursiveDelete(DirectoryInfo baseDir, bool isRootDir)
+        private bool IsExcelArchive(BoundedZipArchive archive)
         {
-            if (!baseDir.Exists) return;
-            foreach (DirectoryInfo dir in baseDir.EnumerateDirectories()) RecursiveDelete(dir, false);
-
-            foreach (FileInfo file in baseDir.GetFiles())
-            {
-                file.IsReadOnly = false;
-                file.Delete();
-            }
-            if (!isRootDir)
-            {
-                baseDir.Delete();
-            }
+            return HasOfficeStructure(archive, "xl");
         }
 
-        private bool IsExcelArchive(string directory)
+        private bool IsPowerPointArchive(BoundedZipArchive archive)
         {
-            if (Directory.Exists(Path.Combine(directory + "_rels/"))
-                && Directory.Exists(Path.Combine(directory + "docProps/"))
-                && Directory.Exists(Path.Combine(directory + "xl"))
-                && File.Exists(Path.Combine(directory + "[Content_Types].xml")))
-            {
-                return true;
-            }
-
-            return false;
+            return HasOfficeStructure(archive, "ppt");
         }
 
-        private bool IsPowerPointArchive(string directory)
+        private bool IsWordArchive(BoundedZipArchive archive)
         {
-            if (Directory.Exists(Path.Combine(directory + "_rels/"))
-                && Directory.Exists(Path.Combine(directory + "docProps/"))
-                && Directory.Exists(Path.Combine(directory + "ppt"))
-                && File.Exists(Path.Combine(directory + "[Content_Types].xml")))
-            {
-                return true;
-            }
-
-            return false;
+            return HasOfficeStructure(archive, "word");
         }
 
-        private bool IsWordArchive(string directory)
+        private bool IsIworkArchive(BoundedZipArchive archive)
         {
-            if (Directory.Exists(Path.Combine(directory + "_rels/"))
-                && Directory.Exists(Path.Combine(directory + "docProps/"))
-                && Directory.Exists(Path.Combine(directory + "word"))
-                && File.Exists(Path.Combine(directory + "[Content_Types].xml")))
-            {
-                return true;
-            }
-
-            return false;
+            return archive.ContainsDirectory("Data")
+                && archive.ContainsDirectory("Metadata")
+                && HasIndexFile(archive, "", ".iwa");
         }
 
-        private bool IsIworkArchive(string directory)
+        private bool IsKeynoteArchive(BoundedZipArchive archive)
         {
-            if (Directory.Exists(Path.Combine(directory + "Data"))
-                && Directory.Exists(Path.Combine(directory + "Index"))
-                && Directory.Exists(Path.Combine(directory + "Metadata")))
-            {
-                return Directory.EnumerateFiles(Path.Combine(directory + "Index"), "*.iwa").Any();
-            }
-
-            return false;
+            return HasIndexFile(archive, "Slide", ".iwa");
         }
 
-        private bool IsKeynoteArchive(string directory)
+        private bool IsNumbersArchive(BoundedZipArchive archive)
         {
-            return Directory.EnumerateFiles(Path.Combine(directory + "Index"), "Slide*.iwa").Any();
+            return HasIndexFile(archive, "AnnotationAuthorStorage-", ".iwa")
+                && HasIndexFile(archive, "CalculationEngine-", ".iwa");
         }
 
-        private bool IsNumbersArchive(string directory)
+        private bool IsPagesArchive(BoundedZipArchive archive)
         {
-            return Directory.EnumerateFiles(Path.Combine(directory + "Index"), "AnnotationAuthorStorage-*.iwa").Any()
-                && Directory.EnumerateFiles(Path.Combine(directory + "Index"), "CalculationEngine-*.iwa").Any();
+            return HasIndexFile(archive, "AnnotationAuthorStorage.iwa", "")
+                && HasIndexFile(archive, "CalculationEngine.iwa", "");
         }
 
-        private bool IsPagesArchive(string directory)
+        private bool HasIndexFile(BoundedZipArchive archive, string prefix, string suffix)
         {
-            return Directory.EnumerateFiles(Path.Combine(directory + "Index"), "AnnotationAuthorStorage.iwa").Any()
-                && Directory.EnumerateFiles(Path.Combine(directory + "Index"), "CalculationEngine.iwa").Any();
+            return archive.EntryNames.Any(n =>
+                n.StartsWith("Index/" + prefix, StringComparison.OrdinalIgnoreCase)
+                && n.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
+                && n.IndexOf('/', 6) < 0);
         }
 
         private bool IsJson(byte[] data)
@@ -1147,6 +1114,7 @@ namespace DocumentAtom.Core.TypeDetection
             try
             {
                 XmlDocument doc = new XmlDocument();
+                doc.XmlResolver = null;
                 doc.LoadXml(Encoding.UTF8.GetString(data));
                 return true;
             }
@@ -1209,22 +1177,74 @@ namespace DocumentAtom.Core.TypeDetection
             }
         }
 
-        private bool IsEpub(string directory)
+        private bool IsEpub(BoundedZipArchive archive)
         {
-            // EPUB is a ZIP archive with specific structure
-            if (File.Exists(Path.Combine(directory, "mimetype")))
+            return ReadMimeTypeEntry(archive) == _EpubMimeType;
+        }
+
+        private string ReadMimeTypeEntry(BoundedZipArchive archive)
+        {
+            byte[] data = archive.Read("mimetype");
+            return data == null ? null : GetTextWithBestEncoding(data).Trim();
+        }
+
+        private bool IsEml(byte[] data, string contentType)
+        {
+            // Explicit text types supplied by the caller are honored, as they are for other text formats
+            if (IsMarkdown(contentType) || IsCsv(contentType) || IsTsv(contentType)) return false;
+            return EmailDetector.IsEmail(data);
+        }
+
+        private bool DetectOleType(byte[] data, TypeResult tr)
+        {
+            OleEntry root;
+
+            try
             {
-                try
-                {
-                    string mimeContent = File.ReadAllText(Path.Combine(directory, "mimetype"));
-                    return mimeContent.Trim() == "application/epub+zip";
-                }
-                catch
-                {
-                    return false;
-                }
+                root = new OleCompoundFile(data).Root;
             }
-            return false;
+            catch (InvalidDataException e)
+            {
+                Logger?.Invoke(_Header + "unable to read OLE directory:" + Environment.NewLine + e.ToString());
+
+                // A damaged message must not be mistaken for an Office document; its property stream names are UTF-16
+                if (data.AsSpan().IndexOf(Encoding.Unicode.GetBytes("__substg1.0_")) < 0) return false;
+                SetMsg(tr);
+                return true;
+            }
+
+            if (root.Find("__properties_version1.0") != null)
+            {
+                SetMsg(tr);
+            }
+            else if (root.Find("WordDocument") != null)
+            {
+                tr.MimeType = _DocMimeType;
+                tr.Extension = _DocExtension;
+                tr.Type = DocumentTypeEnum.Doc;
+            }
+            else if (root.Find("Workbook") != null || root.Find("Book") != null)
+            {
+                tr.MimeType = _XlsMimeType;
+                tr.Extension = _XlsExtension;
+                tr.Type = DocumentTypeEnum.Xls;
+            }
+            else if (root.Find("PowerPoint Document") != null)
+            {
+                tr.MimeType = _PptMimeType;
+                tr.Extension = _PptExtension;
+                tr.Type = DocumentTypeEnum.Ppt;
+            }
+
+            // The directory was readable, so if it names no known format the type is unknown
+            return true;
+        }
+
+        private void SetMsg(TypeResult tr)
+        {
+            tr.MimeType = _MsgMimeType;
+            tr.Extension = _MsgExtension;
+            tr.Type = DocumentTypeEnum.Msg;
         }
 
         private bool IsDoc(byte[] data)
@@ -1304,59 +1324,27 @@ namespace DocumentAtom.Core.TypeDetection
             }
         }
 
-        private bool IsOpenDocument(string directory)
+        private string GetOpenDocumentType(BoundedZipArchive archive)
         {
-            // OpenDocument formats are ZIP archives with specific structure
-            return File.Exists(Path.Combine(directory, "META-INF", "manifest.xml")) &&
-                   File.Exists(Path.Combine(directory, "content.xml"));
+            if (!archive.Contains("META-INF/manifest.xml") || !archive.Contains("content.xml")) return null;
+
+            string mimeType = ReadMimeTypeEntry(archive);
+            if (!String.IsNullOrEmpty(mimeType)) return mimeType;
+
+            // The manifest also lists embedded documents, so only the entry for the package itself is relevant
+            XDocument manifest = UntrustedXmlHelper.Parse(archive.Read("META-INF/manifest.xml"), "META-INF/manifest.xml");
+            XElement entry = manifest.Descendants().FirstOrDefault(e =>
+                e.Name.LocalName == "file-entry"
+                && e.Attributes().Any(a => a.Name.LocalName == "full-path" && a.Value == "/"));
+
+            return entry?.Attributes().FirstOrDefault(a => a.Name.LocalName == "media-type")?.Value;
         }
 
-        private bool IsOdt(string directory)
+        private bool IsOpenDocumentType(string actual, string expected)
         {
-            if (!IsOpenDocument(directory)) return false;
-
-            try
-            {
-                string manifestPath = Path.Combine(directory, "META-INF", "manifest.xml");
-                string manifestContent = File.ReadAllText(manifestPath);
-                return manifestContent.Contains("application/vnd.oasis.opendocument.text");
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        private bool IsOds(string directory)
-        {
-            if (!IsOpenDocument(directory)) return false;
-
-            try
-            {
-                string manifestPath = Path.Combine(directory, "META-INF", "manifest.xml");
-                string manifestContent = File.ReadAllText(manifestPath);
-                return manifestContent.Contains("application/vnd.oasis.opendocument.spreadsheet");
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        private bool IsOdp(string directory)
-        {
-            if (!IsOpenDocument(directory)) return false;
-
-            try
-            {
-                string manifestPath = Path.Combine(directory, "META-INF", "manifest.xml");
-                string manifestContent = File.ReadAllText(manifestPath);
-                return manifestContent.Contains("application/vnd.oasis.opendocument.presentation");
-            }
-            catch
-            {
-                return false;
-            }
+            // Templates use the document type with a suffix, such as "-template"
+            return actual != null
+                && (actual == expected || actual.StartsWith(expected + "-", StringComparison.Ordinal));
         }
 
         private bool IsSevenZ(byte[] data)

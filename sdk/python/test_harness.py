@@ -23,6 +23,12 @@ FIXTURES = [
     ("sample.docx", "word"),
     ("sample.xlsx", "excel"),
     ("sample.pptx", "powerpoint"),
+    ("sample.eml", "email"),
+    ("sample.msg", "email"),
+    ("sample.epub", "epub"),
+    ("sample.odt", "odt"),
+    ("sample.ods", "ods"),
+    ("sample.odp", "odp"),
     ("sample.png",  "png"),
     ("sample.jpg",  "ocr"),
 ]

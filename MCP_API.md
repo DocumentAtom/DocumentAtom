@@ -60,7 +60,7 @@ The MCP server starts **three transports simultaneously**, all serving the same 
 The MCP protocol methods (`initialize`, `tools/list`, `tools/call`, `ping`, …) are available on
 all three transports. `ping` returns an empty result (`{}`), as the MCP specification requires.
 
-- On **HTTP**, the DocumentAtom operations are MCP tools. `tools/list` returns exactly the 15
+- On **HTTP**, the DocumentAtom operations are MCP tools. `tools/list` returns exactly the 21
   DocumentAtom tools (no diagnostic tools such as `echo`, `getTime`, or `getSessions`), and a tool is
   invoked only through `tools/call`. Calling a tool name as a bare JSON-RPC method (for example
   `"method": "csv_process"`) returns `-32601` (method not found).
@@ -254,15 +254,21 @@ the file bytes and is required. Tools that can rasterize/scan embedded images ac
 | `json_process`          | Process a JSON file and extract atoms               | `data`                                 |
 | `xml_process`           | Process an XML document and extract atoms           | `data`                                 |
 | `html_process`          | Process an HTML file and extract atoms              | `data`                                 |
-| `excel_process`         | Process an Excel (.xlsx) file and extract atoms     | `data`, `extractOcr?`                  |
-| `powerpoint_process`    | Process a PowerPoint (.pptx) file and extract atoms | `data`, `extractOcr?`                  |
-| `word_process`          | Process a Word (.docx) document and extract atoms   | `data`, `extractOcr?`                  |
-| `pdf_process`           | Process a PDF document and extract atoms            | `data`, `extractOcr?`                  |
-| `richtext_process`      | Process a Rich Text (.rtf) file and extract atoms   | `data`, `extractOcr?`                  |
-| `image_process`         | Process an image file and extract atoms             | `data`                                 |
-| `image_ocr`             | Extract text from an image using OCR                | `data`                                 |
-| `ocr_process`           | Process an image (PNG) and extract text using OCR   | `data`                                 |
+| `excel_process`         | Process an Excel (.xlsx) file and extract atoms     | `data`, `extractOcr?`, `tesseractLanguage?` |
+| `powerpoint_process`    | Process a PowerPoint (.pptx) file and extract atoms | `data`, `extractOcr?`, `tesseractLanguage?` |
+| `word_process`          | Process a Word (.docx) document and extract atoms   | `data`, `extractOcr?`, `tesseractLanguage?` |
+| `pdf_process`           | Process a PDF document and extract atoms            | `data`, `extractOcr?`, `tesseractLanguage?` |
+| `richtext_process`      | Process a Rich Text (.rtf) file and extract atoms   | `data`, `extractOcr?`, `tesseractLanguage?` |
+| `email_process` | Process an email message (.eml, .msg) and its attachments, and extract atoms | `data`, `extractOcr?`, `tesseractLanguage?` |
+| `epub_process` | Process an EPUB publication and extract atoms | `data`, `extractOcr?`, `tesseractLanguage?` |
+| `odt_process` | Process an OpenDocument text document and extract atoms | `data`, `extractOcr?`, `tesseractLanguage?` |
+| `ods_process` | Process an OpenDocument spreadsheet and extract atoms | `data`, `extractOcr?`, `tesseractLanguage?` |
+| `odp_process` | Process an OpenDocument presentation and extract atoms | `data`, `extractOcr?`, `tesseractLanguage?` |
+| `image_process`         | Process an image file and extract atoms             | `data`, `tesseractLanguage?` |
+| `image_ocr`             | Extract text from an image using OCR                | `data`, `tesseractLanguage?` |
+| `ocr_process`           | Process an image (PNG) and extract text using OCR   | `data`, `tesseractLanguage?` |
 | `typedetection_detect`  | Detect a document's type from its content           | `data`, `contentType?`                 |
+| `metadata_read` | Read a document's metadata, such as title, author, and dates | `data` |
 
 ### Argument reference
 
@@ -270,6 +276,7 @@ the file bytes and is required. Tools that can rasterize/scan embedded images ac
 |---------------|---------|----------|-------------------------------------------------------------------|
 | `data`        | string  | yes      | Base64-encoded file bytes.                                        |
 | `extractOcr`  | boolean | no       | When `true`, also extracts atoms from images via OCR (default `false`). |
+| `tesseractLanguage` | string | no | Tesseract languages for OCR, such as `eng` or `eng+deu`. Each must be installed on the DocumentAtom server. On document tools it applies only with `extractOcr`. |
 | `contentType` | string  | no       | Optional MIME/content-type hint for `typedetection_detect`.       |
 
 ---
@@ -295,6 +302,7 @@ document (a paragraph, list, table, image, etc.). Key fields:
 | `MD5Hash` / `SHA1Hash` / `SHA256Hash` | base64 | Content hashes.                                  |
 | `BoundingBox`     | object        | Position on the page, when available.                             |
 | `Formatting`      | enum \| null  | Markdown formatting hint.                                          |
+| `Origin` | enum | Part of the document the atom came from (e.g. `Notes`, `Comment`, `Attachment`). Omitted when not applicable. |
 | `Quarks`          | Atom[]        | Sub-atoms (finer-grained decomposition).                          |
 | `Chunks`          | Chunk[]       | Chunked representations of the atom's text.                       |
 

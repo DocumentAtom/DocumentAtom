@@ -76,6 +76,12 @@ namespace Test.DocumentAtomSdk
                 else if (userInput.Equals("ocr")) await TestOcrProcessing();
                 else if (userInput.Equals("pdf")) await TestPdfProcessing();
                 else if (userInput.Equals("png")) await TestPngProcessing();
+                else if (userInput.Equals("email")) await TestEmailProcessing();
+                else if (userInput.Equals("epub")) await TestEpubProcessing();
+                else if (userInput.Equals("odp")) await TestOdpProcessing();
+                else if (userInput.Equals("ods")) await TestOdsProcessing();
+                else if (userInput.Equals("odt")) await TestOdtProcessing();
+                else if (userInput.Equals("metadata")) await TestMetadata();
                 else if (userInput.Equals("powerpoint")) await TestPowerPointProcessing();
                 else if (userInput.Equals("rtf")) await TestRtfProcessing();
                 else if (userInput.Equals("text")) await TestTextProcessing();
@@ -149,6 +155,12 @@ namespace Test.DocumentAtomSdk
             Console.WriteLine("  ocr             process image with OCR");
             Console.WriteLine("  pdf             process PDF document");
             Console.WriteLine("  png             process PNG image");
+            Console.WriteLine("  email           process an email message (EML or MSG), including its attachments");
+            Console.WriteLine("  epub            process an EPUB publication");
+            Console.WriteLine("  odp             process an OpenDocument presentation");
+            Console.WriteLine("  ods             process an OpenDocument spreadsheet");
+            Console.WriteLine("  odt             process an OpenDocument text document");
+            Console.WriteLine("  metadata        read document metadata");
             Console.WriteLine("  powerpoint      process PowerPoint document");
             Console.WriteLine("  rtf             process RTF document");
             Console.WriteLine("  text            process text document");
@@ -324,6 +336,49 @@ namespace Test.DocumentAtomSdk
         {
             await TestDocumentProcessing("PNG", async (data, settings) =>
                 await _Sdk!.Atom.ProcessPng(data, settings));
+        }
+
+        private static async Task TestEmailProcessing()
+        {
+            await TestDocumentProcessing("Email", async (data, settings) =>
+                await _Sdk!.Atom.ProcessEmail(data, settings));
+        }
+
+        private static async Task TestEpubProcessing()
+        {
+            await TestDocumentProcessing("Epub", async (data, settings) =>
+                await _Sdk!.Atom.ProcessEpub(data, settings));
+        }
+
+        private static async Task TestOdpProcessing()
+        {
+            await TestDocumentProcessing("Odp", async (data, settings) =>
+                await _Sdk!.Atom.ProcessOdp(data, settings));
+        }
+
+        private static async Task TestOdsProcessing()
+        {
+            await TestDocumentProcessing("Ods", async (data, settings) =>
+                await _Sdk!.Atom.ProcessOds(data, settings));
+        }
+
+        private static async Task TestOdtProcessing()
+        {
+            await TestDocumentProcessing("Odt", async (data, settings) =>
+                await _Sdk!.Atom.ProcessOdt(data, settings));
+        }
+
+        private static async Task TestMetadata()
+        {
+            string filename = Inputty.GetString("File path:", null, false);
+            if (!File.Exists(filename))
+            {
+                Console.WriteLine("File not found.");
+                return;
+            }
+
+            DocumentAtom.Core.Metadata.DocumentMetadata? metadata = await _Sdk!.Metadata.Read(File.ReadAllBytes(filename));
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(metadata));
         }
 
         private static async Task TestPowerPointProcessing()

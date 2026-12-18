@@ -272,6 +272,7 @@
             </summary>
             <param name="filename">The HTML file from which to extract atoms.</param>
             <returns>Enumeration of Atom objects.</returns>
+            <exception cref="T:System.IO.InvalidDataException">Thrown when elements are nested more than 1000 levels deep.</exception>
         </member>
         <member name="M:DocumentAtom.Text.Html.HtmlProcessor.Dispose">
             <summary>

@@ -76,6 +76,41 @@
         }
 
         /// <summary>
+        /// Maximum number of bytes that may be decompressed from an archive-based document such as DOCX, XLSX, PPTX, EPUB, or ODT.
+        /// This protects against decompression bombs.
+        /// Default is 536870912 (512MB).  Minimum is zero, which disables the limit.
+        /// </summary>
+        public long MaxArchiveBytes
+        {
+            get
+            {
+                return _MaxArchiveBytes;
+            }
+            set
+            {
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(MaxArchiveBytes));
+                _MaxArchiveBytes = value;
+            }
+        }
+
+        /// <summary>
+        /// Maximum number of entries in an archive-based document.
+        /// Default is 100000.  Minimum is zero, which disables the limit.
+        /// </summary>
+        public int MaxArchiveEntries
+        {
+            get
+            {
+                return _MaxArchiveEntries;
+            }
+            set
+            {
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(MaxArchiveEntries));
+                _MaxArchiveEntries = value;
+            }
+        }
+
+        /// <summary>
         /// Chunking configuration for breaking atom content into smaller chunks.
         /// </summary>
         public ChunkingConfiguration Chunking
@@ -97,6 +132,8 @@
 
         private string _TempDirectory = "./temp/";
         private int _StreamBufferSize = 8192;
+        private long _MaxArchiveBytes = 536870912;
+        private int _MaxArchiveEntries = 100000;
         private ChunkingConfiguration _Chunking = new ChunkingConfiguration();
 
         #endregion

@@ -54,6 +54,35 @@ export const handlers = [
     return HttpResponse.json(mockAtomResponse);
   }),
 
+  http.post(`${mockEndpoint}atom/email`, () => {
+    return HttpResponse.json(mockAtomResponse);
+  }),
+
+  http.post(`${mockEndpoint}atom/epub`, () => {
+    return HttpResponse.json(mockAtomResponse);
+  }),
+
+  http.post(`${mockEndpoint}atom/odp`, () => {
+    return HttpResponse.json(mockAtomResponse);
+  }),
+
+  http.post(`${mockEndpoint}atom/ods`, () => {
+    return HttpResponse.json(mockAtomResponse);
+  }),
+
+  http.post(`${mockEndpoint}atom/odt`, () => {
+    return HttpResponse.json(mockAtomResponse);
+  }),
+
+  http.post(`${mockEndpoint}metadata`, async ({ request }) => {
+    const body = (await request.json()) as { Data: string };
+    return HttpResponse.json({
+      Type: { MimeType: 'message/rfc822', Extension: 'eml', Type: 'Eml' },
+      Title: Buffer.from(body.Data, 'base64').toString(),
+      Properties: {},
+    });
+  }),
+
   // Error endpoints
   http.post(`${mockEndpoint}atom/error`, () => {
     return HttpResponse.json(mockErrorResponse, { status: 400 });

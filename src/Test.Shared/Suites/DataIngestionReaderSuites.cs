@@ -26,7 +26,13 @@ namespace DocumentAtom.Testing.Shared.Suites
                 .Case("GetSupportedTypes", "The supported type list contains the expected members", () =>
                 {
                     IReadOnlyList<DocumentTypeEnum> types = AtomDocumentReader.GetSupportedTypes();
-                    Check.Equal(17, types.Count);
+                    Check.Equal(23, types.Count);
+                    Check.True(types.Contains(DocumentTypeEnum.Eml));
+                    Check.True(types.Contains(DocumentTypeEnum.Msg));
+                    Check.True(types.Contains(DocumentTypeEnum.Epub));
+                    Check.True(types.Contains(DocumentTypeEnum.Odt));
+                    Check.True(types.Contains(DocumentTypeEnum.Ods));
+                    Check.True(types.Contains(DocumentTypeEnum.Odp));
                     Check.True(types.Contains(DocumentTypeEnum.Pdf));
                     Check.True(types.Contains(DocumentTypeEnum.Text));
                     Check.True(types.Contains(DocumentTypeEnum.Markdown));

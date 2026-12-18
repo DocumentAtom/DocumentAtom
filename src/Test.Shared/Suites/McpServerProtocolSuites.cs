@@ -27,7 +27,8 @@ namespace DocumentAtom.Testing.Shared.Suites
         {
             "image_process", "image_ocr", "csv_process", "excel_process", "html_process", "json_process",
             "markdown_process", "ocr_process", "pdf_process", "powerpoint_process", "richtext_process",
-            "text_process", "typedetection_detect", "word_process", "xml_process"
+            "text_process", "typedetection_detect", "word_process", "xml_process",
+            "email_process", "epub_process", "odt_process", "ods_process", "odp_process", "metadata_read"
         };
 
         private static readonly string[] _RemovedDemoTools = new[] { "ping", "echo", "getTime", "getSessions", "getClients" };
@@ -316,6 +317,10 @@ namespace DocumentAtom.Testing.Shared.Suites
             TypeDetectionRegistrations.RegisterHttpTools(server, sdk, serializer);
             WordRegistrations.RegisterHttpTools(server, sdk, serializer);
             XmlRegistrations.RegisterHttpTools(server, sdk, serializer);
+            EmailRegistrations.RegisterHttpTools(server, sdk, serializer);
+            EpubRegistrations.RegisterHttpTools(server, sdk, serializer);
+            OpenDocumentRegistrations.RegisterHttpTools(server, sdk, serializer);
+            MetadataRegistrations.RegisterHttpTools(server, sdk, serializer);
         }
 
         private static void RegisterTcpMethods(McpTcpServer server, DocumentAtomSdk sdk, Serializer serializer)
@@ -334,6 +339,10 @@ namespace DocumentAtom.Testing.Shared.Suites
             TypeDetectionRegistrations.RegisterTcpMethods(server, sdk, serializer);
             WordRegistrations.RegisterTcpMethods(server, sdk, serializer);
             XmlRegistrations.RegisterTcpMethods(server, sdk, serializer);
+            EmailRegistrations.RegisterTcpMethods(server, sdk, serializer);
+            EpubRegistrations.RegisterTcpMethods(server, sdk, serializer);
+            OpenDocumentRegistrations.RegisterTcpMethods(server, sdk, serializer);
+            MetadataRegistrations.RegisterTcpMethods(server, sdk, serializer);
         }
 
         private static async Task<List<string>> ListToolNamesAsync(McpHttpClient client, CancellationToken token)

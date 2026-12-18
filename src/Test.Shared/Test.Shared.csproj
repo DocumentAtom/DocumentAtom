@@ -22,6 +22,7 @@
 		<ProjectReference Include="..\DocumentAtom.Documents\DocumentAtom.Documents.csproj" />
 		<ProjectReference Include="..\DocumentAtom.DataIngestion\DocumentAtom.DataIngestion.csproj" />
 		<ProjectReference Include="..\DocumentAtom.McpServer\DocumentAtom.McpServer.csproj" />
+		<ProjectReference Include="..\DocumentAtom.Server\DocumentAtom.Server.csproj" />
 	</ItemGroup>
 
 </Project>

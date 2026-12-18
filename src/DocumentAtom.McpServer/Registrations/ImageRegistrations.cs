@@ -31,7 +31,8 @@ namespace DocumentAtom.McpServer.Registrations
                     type = "object",
                     properties = new
                     {
-                        data = new { type = "string", description = "Base64-encoded image data" }
+                        data = new { type = "string", description = "Base64-encoded image data" },
+                        tesseractLanguage = new { type = "string", description = "Tesseract languages for OCR, for example eng or eng+deu (default: the language configured on the DocumentAtom server)" }
                     },
                     required = new[] { "data" }
                 },
@@ -44,7 +45,7 @@ namespace DocumentAtom.McpServer.Registrations
                     string base64Data = dataProp.GetString() ?? throw new ArgumentException("Image data cannot be null");
                     byte[] imageData = Convert.FromBase64String(base64Data);
 
-                    List<Atom> atoms = sdk.Atom.ProcessPng(imageData).GetAwaiter().GetResult();
+                    List<Atom> atoms = sdk.Atom.ProcessPng(imageData, DocumentAtomMcpServerHelpers.GetLanguageSettings(args.ToJsonElement())).GetAwaiter().GetResult();
                     return serializer.SerializeJson(atoms, true);
                 });
 
@@ -56,7 +57,8 @@ namespace DocumentAtom.McpServer.Registrations
                     type = "object",
                     properties = new
                     {
-                        data = new { type = "string", description = "Base64-encoded image data" }
+                        data = new { type = "string", description = "Base64-encoded image data" },
+                        tesseractLanguage = new { type = "string", description = "Tesseract languages for OCR, for example eng or eng+deu (default: the language configured on the DocumentAtom server)" }
                     },
                     required = new[] { "data" }
                 },
@@ -71,7 +73,7 @@ namespace DocumentAtom.McpServer.Registrations
 
                     string filename = DocumentAtomMcpServerHelpers.GetStringOrDefault(args.ToJsonElement(), "filename", "");
 
-                List<Atom> atoms = sdk.Atom.ProcessOcr(imageData).GetAwaiter().GetResult();
+                List<Atom> atoms = sdk.Atom.ProcessOcr(imageData, DocumentAtomMcpServerHelpers.GetLanguageSettings(args.ToJsonElement())).GetAwaiter().GetResult();
                 return serializer.SerializeJson(atoms, true);
                 });
         }
@@ -97,7 +99,7 @@ namespace DocumentAtom.McpServer.Registrations
                 string base64Data = dataProp.GetString() ?? throw new ArgumentException("Image data cannot be null");
                 byte[] imageData = Convert.FromBase64String(base64Data);
 
-                List<Atom> atoms =sdk.Atom.ProcessPng(imageData).GetAwaiter().GetResult();
+                List<Atom> atoms =sdk.Atom.ProcessPng(imageData, DocumentAtomMcpServerHelpers.GetLanguageSettings(args.ToJsonElement())).GetAwaiter().GetResult();
                 return serializer.SerializeJson(atoms, true);
             });
 
@@ -110,7 +112,7 @@ namespace DocumentAtom.McpServer.Registrations
                 string base64Data = dataProp.GetString() ?? throw new ArgumentException("Image data cannot be null");
                 byte[] imageData = Convert.FromBase64String(base64Data);
 
-                List<Atom> atoms = sdk.Atom.ProcessOcr(imageData).GetAwaiter().GetResult();
+                List<Atom> atoms = sdk.Atom.ProcessOcr(imageData, DocumentAtomMcpServerHelpers.GetLanguageSettings(args.ToJsonElement())).GetAwaiter().GetResult();
                 return serializer.SerializeJson(atoms, true);
             });
         }
@@ -136,7 +138,7 @@ namespace DocumentAtom.McpServer.Registrations
                 string base64Data = dataProp.GetString() ?? throw new ArgumentException("Image data cannot be null");
                 byte[] imageData = Convert.FromBase64String(base64Data);
 
-                List<Atom> atoms =sdk.Atom.ProcessPng(imageData).GetAwaiter().GetResult();
+                List<Atom> atoms =sdk.Atom.ProcessPng(imageData, DocumentAtomMcpServerHelpers.GetLanguageSettings(args.ToJsonElement())).GetAwaiter().GetResult();
                 return serializer.SerializeJson(atoms, true);
             });
 
@@ -149,7 +151,7 @@ namespace DocumentAtom.McpServer.Registrations
                 string base64Data = dataProp.GetString() ?? throw new ArgumentException("Image data cannot be null");
                 byte[] imageData = Convert.FromBase64String(base64Data);
 
-                List<Atom> atoms = sdk.Atom.ProcessOcr(imageData).GetAwaiter().GetResult();
+                List<Atom> atoms = sdk.Atom.ProcessOcr(imageData, DocumentAtomMcpServerHelpers.GetLanguageSettings(args.ToJsonElement())).GetAwaiter().GetResult();
                 return serializer.SerializeJson(atoms, true);
             });
         }

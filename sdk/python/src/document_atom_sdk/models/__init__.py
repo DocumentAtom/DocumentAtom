@@ -1,6 +1,7 @@
 from .api_error import ApiErrorResponseModel
 from .atom import AtomModel, ChunkModel
 from .atom_extraction_result import AtomListAdapter
+from .document_metadata import DocumentMetadataModel
 from .processor_settings import (
     ApiProcessorSettingsModel,
     AtomRequestModel,
@@ -16,5 +17,6 @@ __all__ = [
     "AtomRequestModel",
     "ChunkModel",
     "ChunkingConfigurationModel",
+    "DocumentMetadataModel",
     "TypeDetectionResultModel",
 ]

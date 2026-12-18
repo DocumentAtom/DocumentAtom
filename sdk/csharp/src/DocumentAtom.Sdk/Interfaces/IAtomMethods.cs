@@ -124,5 +124,70 @@ namespace DocumentAtom.Sdk.Interfaces
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>List of extracted atoms.</returns>
         Task<List<Atom>?> ProcessXml(byte[] data, ApiProcessorSettings? settings = null, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Process email message (EML or MSG), including its attachments, and extract atoms.
+        /// </summary>
+        /// <param name="data">File data as byte array.</param>
+        /// <param name="settings">Optional processor settings.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>List of extracted atoms.</returns>
+        /// <exception cref="NotSupportedException">Thrown by implementations that predate this method.</exception>
+        Task<List<Atom>?> ProcessEmail(byte[] data, ApiProcessorSettings? settings = null, CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Process EPUB publication and extract atoms.
+        /// </summary>
+        /// <param name="data">File data as byte array.</param>
+        /// <param name="settings">Optional processor settings.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>List of extracted atoms.</returns>
+        /// <exception cref="NotSupportedException">Thrown by implementations that predate this method.</exception>
+        Task<List<Atom>?> ProcessEpub(byte[] data, ApiProcessorSettings? settings = null, CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Process OpenDocument presentation and extract atoms.
+        /// </summary>
+        /// <param name="data">File data as byte array.</param>
+        /// <param name="settings">Optional processor settings.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>List of extracted atoms.</returns>
+        /// <exception cref="NotSupportedException">Thrown by implementations that predate this method.</exception>
+        Task<List<Atom>?> ProcessOdp(byte[] data, ApiProcessorSettings? settings = null, CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Process OpenDocument spreadsheet and extract atoms.
+        /// </summary>
+        /// <param name="data">File data as byte array.</param>
+        /// <param name="settings">Optional processor settings.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>List of extracted atoms.</returns>
+        /// <exception cref="NotSupportedException">Thrown by implementations that predate this method.</exception>
+        Task<List<Atom>?> ProcessOds(byte[] data, ApiProcessorSettings? settings = null, CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Process OpenDocument text document and extract atoms.
+        /// </summary>
+        /// <param name="data">File data as byte array.</param>
+        /// <param name="settings">Optional processor settings.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>List of extracted atoms.</returns>
+        /// <exception cref="NotSupportedException">Thrown by implementations that predate this method.</exception>
+        Task<List<Atom>?> ProcessOdt(byte[] data, ApiProcessorSettings? settings = null, CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

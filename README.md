@@ -13,7 +13,7 @@ DocumentAtom requires that Tesseract v5.0 be installed on the host.  This is req
 | `DocumentAtom` | Metapackage (includes Core, Text, Documents) | [![NuGet Version](https://img.shields.io/nuget/v/DocumentAtom.svg?style=flat)](https://www.nuget.org/packages/DocumentAtom/) |
 | `DocumentAtom.Core` | Core classes and TextTools | [![NuGet Version](https://img.shields.io/nuget/v/DocumentAtom.Core.svg?style=flat)](https://www.nuget.org/packages/DocumentAtom.Core/) |
 | `DocumentAtom.Text` | Text processors (CSV, JSON, XML, HTML, Markdown) | [![NuGet Version](https://img.shields.io/nuget/v/DocumentAtom.Text.svg?style=flat)](https://www.nuget.org/packages/DocumentAtom.Text/) |
-| `DocumentAtom.Documents` | Document processors (Word, Excel, PowerPoint, PDF, Image, OCR) | [![NuGet Version](https://img.shields.io/nuget/v/DocumentAtom.Documents.svg?style=flat)](https://www.nuget.org/packages/DocumentAtom.Documents/) |
+| `DocumentAtom.Documents` | Document processors (Word, Excel, PowerPoint, PDF, RTF, OpenDocument, EPUB, email, Image, OCR) | [![NuGet Version](https://img.shields.io/nuget/v/DocumentAtom.Documents.svg?style=flat)](https://www.nuget.org/packages/DocumentAtom.Documents/) |
 | `DocumentAtom.DataIngestion` | Microsoft.Extensions.AI integration for RAG | [![NuGet Version](https://img.shields.io/nuget/v/DocumentAtom.DataIngestion.svg?style=flat)](https://www.nuget.org/packages/DocumentAtom.DataIngestion/) |
 | `DocumentAtom.Sdk` | C# SDK client for DocumentAtom server instances | [![NuGet Version](https://img.shields.io/nuget/v/DocumentAtom.Sdk.svg?style=flat)](https://www.nuget.org/packages/DocumentAtom.Sdk/) |
 
@@ -26,6 +26,70 @@ SDKs are available for multiple languages in the `sdk/` directory:
 | TypeScript/JavaScript | `sdk/typescript/` | Full-featured SDK for Node.js and browser |
 | Python | `sdk/python/` | Python SDK for data science workflows |
 | C# | `sdk/csharp/` | .NET SDK client library |
+
+## New in v3.4.0
+
+v3.4.0 extracts content that was previously dropped, and adds new formats.  Existing requests and atom types keep working.
+
+- **Email.** `.eml` and `.msg` messages return their headers, body, and attachments (`/atom/email`).  Supported attachments are run through their own processors, with limits on nesting depth, count, and size.  One bad attachment does not fail the message.
+- **EPUB and OpenDocument.** `.epub`, `.odt`, `.ods`, and `.odp` files are extracted with their headings, lists, tables, and reading order (`/atom/epub`, `/atom/odt`, `/atom/ods`, `/atom/odp`).
+- **PowerPoint speaker notes**, returned with the page number of their slide.
+- **Word comments, footnotes, and endnotes**, with the author and date of comments, and the text and atom to which each refers.
+- **Document metadata.** `/metadata` returns the title, author, dates, and other properties of a document.
+- **OCR languages.** The configured Tesseract language is now honored, can be set per request with `TesseractLanguage`, and can combine languages (`eng+deu`).
+
+### Upgrading from v3.3
+
+- PowerPoint and Word results now include notes, comments, footnotes, and endnotes.  To get the earlier results, set `IncludeSpeakerNotes`, `IncludeComments`, `IncludeFootnotes`, and `IncludeEndnotes` to `false`.
+- If your Tesseract language is set to something other than `eng`, OCR now uses it.  The matching `.traineddata` file must be installed, and the error names the file if it is not.
+- Archive-based files (such as `.docx`) that decompress to more than 512 MB are rejected.  Library users can change `MaxArchiveBytes` in the processor settings.
+
+### Identifying where an atom came from
+
+Atoms have these optional properties.  They are omitted from JSON when they do not apply.
+
+| Property | Description |
+|----------|-------------|
+| `Origin` | `Body`, `Notes`, `Comment`, `Footnote`, `Endnote`, `MessageHeader`, or `Attachment`.  When omitted, the atom is body content |
+| `Author` | Author of a comment, or sender of an email message |
+| `Created` | Time of a comment or email message |
+| `ReferenceGUID` | `GUID` of the atom to which a comment, footnote, or endnote refers |
+| `ReferenceText` | Text to which a comment, footnote, or endnote refers |
+| `SourceName` | Name of the email attachment from which the atom was extracted.  Nested names are joined with `/` |
+
+### Reading metadata
+
+```
+POST /metadata
+Content-Type: application/json
+Body: { "Data": "<base64>" }
+```
+
+```json
+{
+  "Type": { "MimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Extension": "docx", "Type": "Docx" },
+  "Title": "Quarterly Results",
+  "Author": "Jane Doe",
+  "Created": "2026-01-15T09:30:00Z",
+  "Modified": "2026-01-16T14:00:00Z",
+  "Properties": { "title": "Quarterly Results", "creator": "Jane Doe" }
+}
+```
+
+Metadata is available for Word, Excel, PowerPoint, PDF, RTF, OpenDocument, EPUB, and email.  `Properties` contains everything found, by the names the format uses.  In .NET, use `DocumentMetadataReader.Read` from `DocumentAtom.Documents`, or `sdk.Metadata.Read` from `DocumentAtom.Sdk`.
+
+### Email attachments
+
+Each attachment has an atom with its name in `Title`.  If it was not processed, `Subtitle` states why.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `IncludeAttachments` | `true` | Extract content from attachments |
+| `MaxAttachmentDepth` | `3` | Levels of messages within messages |
+| `MaxAttachmentCount` | `100` | Attachments to process, across all levels |
+| `MaxAttachmentBytes` | `104857600` | Total size of the attachments to process |
+
+Requests to the server can lower these limits but not raise them.
 
 ## New in v3.3.0
 
@@ -135,7 +199,7 @@ Every setting in the `Settings` object is optional. Omitted fields keep server d
 | `ColumnDelimiter` | `char` | CSV | Column delimiter character |
 | `HasHeaderRow` | `bool` | CSV | Whether first row is a header |
 | `RowsPerAtom` | `int` | CSV | Number of rows per atom |
-| `BuildHierarchy` | `bool` | Excel, HTML, JSON, Markdown, Word, PowerPoint, XML | Build hierarchical atom structure from headings/sections |
+| `BuildHierarchy` | `bool` | Email, EPUB, Excel, HTML, JSON, Markdown, OpenDocument, Word, PowerPoint, XML | Build hierarchical atom structure from headings/sections |
 | `Delimiters` | `string[]` | Markdown, Text | Custom content delimiters |
 | `MaxDepth` | `int` | JSON, XML | Maximum nesting depth to process |
 | `IncludeAttributes` | `bool` | XML | Include XML attributes in atoms |
@@ -148,6 +212,15 @@ Every setting in the `Settings` object is optional. Omitted fields keep server d
 | `MaxTextLength` | `int` | HTML | Maximum text length to process |
 | `ProcessSvg` | `bool` | HTML | Process SVG elements |
 | `ExtractDataAttributes` | `bool` | HTML | Extract `data-*` attributes |
+| `IncludeSpeakerNotes` | `bool` | PowerPoint, ODP | Include speaker notes (default `true`) |
+| `IncludeComments` | `bool` | Word, OpenDocument | Include comments (default `true`) |
+| `IncludeFootnotes` | `bool` | Word, ODT | Include footnotes (default `true`) |
+| `IncludeEndnotes` | `bool` | Word, ODT | Include endnotes (default `true`) |
+| `IncludeAttachments` | `bool` | Email | Extract content from attachments (default `true`) |
+| `MaxAttachmentDepth` | `int` | Email | Maximum nesting depth of attachments |
+| `MaxAttachmentCount` | `int` | Email | Maximum number of attachments to process |
+| `MaxAttachmentBytes` | `long` | Email | Maximum total size of attachments to process |
+| `TesseractLanguage` | `string` | OCR, PNG, and documents with `ExtractAtomsFromImages` | Languages to recognize, such as `eng` or `eng+deu`.  Each must be installed on the server |
 | `LineThreshold` | `int` | OCR, PNG | Line detection threshold |
 | `ParagraphThreshold` | `int` | OCR, PNG | Paragraph detection threshold |
 | `HorizontalLineLength` | `int` | OCR, PNG | Minimum horizontal line length |
@@ -375,12 +448,15 @@ Please feel free to file issues, enhancement requests, or start discussions abou
 
 DocumentAtom supports the following input file types:
 - CSV
+- Email (.eml, .msg)
+- EPUB (.epub)
 - HTML
 - JSON
 - Markdown
 - Microsoft Word (.docx)
 - Microsoft Excel (.xlsx)
 - Microsoft PowerPoint (.pptx)
+- OpenDocument text (.odt), spreadsheet (.ods), and presentation (.odp)
 - PNG images (**requires Tesseract on the host**)
 - PDF
 - Rich text (.rtf)
@@ -415,6 +491,7 @@ DocumentAtom parses input data assets into a variety of `Atom` objects.  Each `A
 - `MD5Hash` - the MD5 hash of the `Atom` content
 - `SHA1Hash` - the SHA1 hash of the `Atom` content
 - `SHA256Hash` - the SHA256 hash of the `Atom` content
+- `Origin` - where available, the part of the document from which the atom came, such as `Body`, `Notes`, or `Comment`
 - `Quarks` - structural sub-atoms from the document (e.g., cells in a table row, items in a list)
 - `Chunks` - content fragments produced by the chunking engine when chunking is enabled via `Settings`
 
@@ -438,6 +515,7 @@ DocumentAtom is built on the shoulders of several libraries, without which, this
 - [CsvHelper](https://github.com/JoshClose/CsvHelper)
 - [DocumentFormat.OpenXml](https://github.com/dotnet/Open-XML-SDK)
 - [HTML Agility Pack](https://github.com/zzzprojects/html-agility-pack)
+- [MimeKit](https://github.com/jstedfast/MimeKit) (the `MimeKit.Core` package) - reads `.eml` messages
 - [PdfPig](https://github.com/UglyToad/PdfPig)
 - [RtfPipe](github.com/erdomke/RtfPipe)
 - [SharpToken](https://github.com/dmitry-brazhenko/SharpToken) - cl100k_base tokenizer for token-aware chunking
@@ -525,6 +603,13 @@ Run the `DocumentAtom.Server` project to start a RESTful server listening on `lo
 
 Refer to the Postman collection for examples exercising the APIs.
 
+The Docker image includes English OCR data only.  To recognize other languages, build an image that adds them, for example:
+
+```dockerfile
+FROM jchristn77/documentatom:v3.4.0
+RUN apt-get update && apt-get install -y tesseract-ocr-deu
+```
+
 ### Running Locally
 
 ```bash
@@ -536,7 +621,7 @@ dotnet run
 
 1. Pull the image from Docker Hub:
 ```bash
-docker pull jchristn77/documentatom:v3.2.1
+docker pull jchristn77/documentatom:v3.4.0
 ```
 
 2. Create a `documentatom.json` configuration file (see `Docker/documentatom.json` for an example)
@@ -544,19 +629,19 @@ docker pull jchristn77/documentatom:v3.2.1
 3. Run the container:
 ```bash
 # Windows
-docker run -p 8000:8000 -v .\documentatom.json:/app/documentatom.json -v .\logs\:/app/logs/ jchristn77/documentatom:v3.2.1
+docker run -p 8000:8000 -v .\documentatom.json:/app/documentatom.json -v .\logs\:/app/logs/ jchristn77/documentatom:v3.4.0
 
 # Linux/macOS
-docker run -p 8000:8000 -v ./documentatom.json:/app/documentatom.json -v ./logs/:/app/logs/ jchristn77/documentatom:v3.2.1
+docker run -p 8000:8000 -v ./documentatom.json:/app/documentatom.json -v ./logs/:/app/logs/ jchristn77/documentatom:v3.4.0
 ```
 
 Alternatively, use the provided scripts in the `Docker` directory:
 ```bash
 # Windows
-Dockerrun.bat v3.2.1
+Dockerrun.bat v3.4.0
 
 # Linux/macOS
-IMG_TAG=v3.2.1 ./Dockerrun.sh
+IMG_TAG=v3.4.0 ./Dockerrun.sh
 ```
 
 ## MCP Server and Docker
@@ -628,7 +713,7 @@ examples — see [`MCP_API.md`](MCP_API.md).
 
 1. Pull the image from Docker Hub:
 ```bash
-docker pull jchristn77/documentatom-mcp:v3.2.1
+docker pull jchristn77/documentatom-mcp:v3.4.0
 ```
 
 2. Create a `documentatom.json` configuration file with MCP server settings:
@@ -673,7 +758,7 @@ docker run -p 8200:8200 -p 8201:8201 -p 8202:8202 ^
   -v .\logs\:/app/logs/ ^
   -v .\temp\:/app/temp/ ^
   -v .\backups\:/app/backups/ ^
-  jchristn77/documentatom-mcp:v3.2.1
+  jchristn77/documentatom-mcp:v3.4.0
 
 # Linux/macOS
 docker run -p 8200:8200 -p 8201:8201 -p 8202:8202 \
@@ -681,7 +766,7 @@ docker run -p 8200:8200 -p 8201:8201 -p 8202:8202 \
   -v ./logs/:/app/logs/ \
   -v ./temp/:/app/temp/ \
   -v ./backups/:/app/backups/ \
-  jchristn77/documentatom-mcp:v3.2.1
+  jchristn77/documentatom-mcp:v3.4.0
 ```
 
 Alternatively, use the provided scripts in `src/DocumentAtom.McpServer`:
@@ -720,12 +805,12 @@ The build scripts in the repository root build multi-platform (`linux/amd64`, `l
 
 ```bash
 # Build all images (server, MCP server, dashboard)
-./build-all.sh v3.2.1          # Windows: build-all.bat v3.2.1
+./build-all.sh v3.4.0          # Windows: build-all.bat v3.4.0
 
 # Or build individually
-./build-server.sh v3.2.1       # jchristn77/documentatom
-./build-mcp.sh v3.2.1          # jchristn77/documentatom-mcp
-./build-dashboard.sh v3.2.1    # jchristn77/documentatom-ui
+./build-server.sh v3.4.0       # jchristn77/documentatom
+./build-mcp.sh v3.4.0          # jchristn77/documentatom-mcp
+./build-dashboard.sh v3.4.0    # jchristn77/documentatom-ui
 ```
 
 ## Version History

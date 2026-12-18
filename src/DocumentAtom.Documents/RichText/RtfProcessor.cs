@@ -127,43 +127,7 @@ namespace DocumentAtom.Documents.RichText
         {
             if (String.IsNullOrEmpty(filename)) throw new ArgumentNullException(nameof(filename));
 
-            Dictionary<string, string> ret = new Dictionary<string, string>();
-
-            try
-            {
-                string rtfContent = File.ReadAllText(filename);
-
-                // Extract basic RTF metadata from RTF control words
-                if (rtfContent.Contains(@"\title"))
-                {
-                    string title = ExtractControlWordValue(rtfContent, @"\title");
-                    if (!String.IsNullOrEmpty(title)) ret.Add("title", title);
-                }
-
-                if (rtfContent.Contains(@"\author"))
-                {
-                    string author = ExtractControlWordValue(rtfContent, @"\author");
-                    if (!String.IsNullOrEmpty(author)) ret.Add("author", author);
-                }
-
-                if (rtfContent.Contains(@"\subject"))
-                {
-                    string subject = ExtractControlWordValue(rtfContent, @"\subject");
-                    if (!String.IsNullOrEmpty(subject)) ret.Add("subject", subject);
-                }
-
-                if (rtfContent.Contains(@"\creatim"))
-                {
-                    string createTime = ExtractControlWordValue(rtfContent, @"\creatim");
-                    if (!String.IsNullOrEmpty(createTime)) ret.Add("createTime", createTime);
-                }
-
-                return ret;
-            }
-            catch
-            {
-                return ret;
-            }
+            return RtfInfoReader.Read(File.ReadAllText(filename, Encoding.Latin1));
         }
 
         #endregion
@@ -1374,44 +1338,6 @@ namespace DocumentAtom.Documents.RichText
             {
                 return null;
             }
-        }
-
-        private string ExtractControlWordValue(string rtfContent, string controlWord)
-        {
-            int startIndex = rtfContent.IndexOf(controlWord);
-            if (startIndex == -1) return String.Empty;
-
-            startIndex += controlWord.Length;
-            if (startIndex >= rtfContent.Length) return String.Empty;
-
-            // Skip whitespace
-            while (startIndex < rtfContent.Length && Char.IsWhiteSpace(rtfContent[startIndex]))
-            {
-                startIndex++;
-            }
-
-            StringBuilder sb = new StringBuilder();
-            int groupLevel = 0;
-
-            for (int i = startIndex; i < rtfContent.Length; i++)
-            {
-                char c = rtfContent[i];
-
-                if (c == '{') groupLevel++;
-                if (c == '}')
-                {
-                    groupLevel--;
-                    if (groupLevel < 0) break;
-                }
-                if (c == '\\' && groupLevel == 0) break;
-
-                if (groupLevel == 0 && c != '{' && c != '}')
-                {
-                    sb.Append(c);
-                }
-            }
-
-            return sb.ToString().Trim();
         }
 
 #pragma warning restore CS8603 // Possible null reference return.

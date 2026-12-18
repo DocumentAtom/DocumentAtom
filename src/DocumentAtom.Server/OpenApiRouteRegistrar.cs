@@ -16,14 +16,15 @@ namespace DocumentAtom.Server
                 openApi.DocumentPath = "/openapi.json";
                 openApi.SwaggerUiPath = "/swagger";
                 openApi.Info.Title = "DocumentAtom Server API";
-                openApi.Info.Version = "3.0.0";
+                openApi.Info.Version = typeof(OpenApiRouteRegistrar).Assembly.GetName().Version?.ToString(3) ?? "unknown";
                 openApi.Info.Description =
-                    "DocumentAtom exposes document type detection, OCR extraction, and atomization routes. " +
+                    "DocumentAtom exposes document type detection, metadata, OCR extraction, and atomization routes. " +
                     "Atomization routes accept a JSON envelope containing base64 document data and optional processor settings. " +
                     "Type detection accepts raw bytes. Responses are JSON except for the HTML homepage, favicon, and HEAD/OPTIONS responses.";
                 openApi.Tags.Add(new OpenApiTag { Name = "System", Description = "Health, homepage, and static server assets." });
                 openApi.Tags.Add(new OpenApiTag { Name = "Type Detection", Description = "Detect MIME type, extension, and DocumentAtom document type from raw bytes." });
-                openApi.Tags.Add(new OpenApiTag { Name = "Atomization", Description = "Extract structured atoms from text, markup, office documents, PDFs, and image data." });
+                openApi.Tags.Add(new OpenApiTag { Name = "Metadata", Description = "Read document-level metadata such as title, author, and dates." });
+                openApi.Tags.Add(new OpenApiTag { Name = "Atomization", Description = "Extract structured atoms from text, markup, office documents, email messages, e-books, PDFs, and image data." });
                 RegisterSchemas(openApi.Schemas);
             });
         }
@@ -33,7 +34,8 @@ namespace DocumentAtom.Server
             ServerRouteHandlers routes,
             TextAtomRouteHandlers textRoutes,
             DocumentAtomRouteHandlers documentRoutes,
-            ImageAtomRouteHandlers imageRoutes)
+            ImageAtomRouteHandlers imageRoutes,
+            OpenFormatAtomRouteHandlers openFormatRoutes)
         {
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.HEAD, "/", routes.InstrumentRoute("/", routes.LoopbackRoute), routes.ExceptionRoute, openApiMetadata: HeadRootMetadata());
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.GET, "/", routes.InstrumentRoute("/", routes.RootRoute), routes.ExceptionRoute, openApiMetadata: RootMetadata());
@@ -41,18 +43,24 @@ namespace DocumentAtom.Server
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.GET, "/favicon.ico", routes.InstrumentRoute("/favicon.ico", routes.GetFavicon), routes.ExceptionRoute, openApiMetadata: GetFaviconMetadata());
 
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/typedetect", routes.InstrumentRoute("/typedetect", imageRoutes.TypeDetectionRoute), routes.ExceptionRoute, openApiMetadata: TypeDetectionMetadata());
+            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/metadata", routes.InstrumentRoute("/metadata", openFormatRoutes.MetadataRoute), routes.ExceptionRoute, openApiMetadata: MetadataMetadata());
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/csv", routes.InstrumentRoute("/atom/csv", textRoutes.CsvAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("csvAtom", "Extract CSV atoms", "Extract tabular atoms from base64-encoded CSV content.", "Use RowDelimiter, ColumnDelimiter, HasHeaderRow, and RowsPerAtom for CSV-specific behavior."));
+            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/email", routes.InstrumentRoute("/atom/email", openFormatRoutes.EmailAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("emailAtom", "Extract email atoms", "Extract atoms from a base64-encoded email message in EML or MSG format. The first atom describes the message headers, followed by the body and by one atom for each attachment.", "Use IncludeAttachments, MaxAttachmentDepth, MaxAttachmentCount, and MaxAttachmentBytes to control attachment processing; limits cannot exceed the server defaults. An attachment that cannot be processed does not fail the request, and the Subtitle of its atom states the reason."));
+            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/epub", routes.InstrumentRoute("/atom/epub", openFormatRoutes.EpubAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("epubAtom", "Extract EPUB atoms", "Extract atoms from base64-encoded EPUB content in reading order. PageNumber is the position of the content document in that order.", "Use BuildHierarchy for heading structure. Set ExtractAtomsFromImages to run OCR over images."));
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/excel", routes.InstrumentRoute("/atom/excel", documentRoutes.ExcelAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("excelAtom", "Extract Excel atoms", "Extract worksheet, row, cell, and table-oriented atoms from base64-encoded XLSX workbook content.", "Use BuildHierarchy and HeaderRowScoreThreshold for workbook structure. Set ExtractAtomsFromImages to run OCR over embedded images."));
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/html", routes.InstrumentRoute("/atom/html", textRoutes.HtmlAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("htmlAtom", "Extract HTML atoms", "Extract atoms from base64-encoded HTML markup.", "Use ProcessInlineStyles, ProcessMetaTags, ProcessScripts, ProcessComments, PreserveWhitespace, MaxTextLength, ProcessSvg, ExtractDataAttributes, and BuildHierarchy for HTML-specific behavior."));
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/json", routes.InstrumentRoute("/atom/json", textRoutes.JsonAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("jsonAtom", "Extract JSON atoms", "Extract atoms from base64-encoded JSON content.", "Use BuildHierarchy and MaxDepth for nested JSON traversal."));
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/markdown", routes.InstrumentRoute("/atom/markdown", textRoutes.MarkdownAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("markdownAtom", "Extract Markdown atoms", "Extract atoms from base64-encoded Markdown content.", "Use Delimiters and BuildHierarchy to influence heading, list, table, and paragraph structure."));
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/ocr", routes.InstrumentRoute("/atom/ocr", imageRoutes.OcrAtomRoute), routes.ExceptionRoute, openApiMetadata: OcrMetadata());
+            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/odp", routes.InstrumentRoute("/atom/odp", openFormatRoutes.OdpAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("odpAtom", "Extract ODP atoms", "Extract atoms from a base64-encoded OpenDocument presentation, including speaker notes. PageNumber is the slide number.", "Use BuildHierarchy for slide structure, and IncludeSpeakerNotes and IncludeComments to select content. Set ExtractAtomsFromImages to run OCR over images."));
+            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/ods", routes.InstrumentRoute("/atom/ods", openFormatRoutes.OdsAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("odsAtom", "Extract ODS atoms", "Extract a table atom for each sheet of a base64-encoded OpenDocument spreadsheet.", "Use BuildHierarchy for sheet structure, and IncludeComments to select content. Set ExtractAtomsFromImages to run OCR over images."));
+            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/odt", routes.InstrumentRoute("/atom/odt", openFormatRoutes.OdtAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("odtAtom", "Extract ODT atoms", "Extract atoms from a base64-encoded OpenDocument text document.", "Use BuildHierarchy for heading structure, and IncludeComments, IncludeFootnotes, and IncludeEndnotes to select content. Set ExtractAtomsFromImages to run OCR over images."));
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/pdf", routes.InstrumentRoute("/atom/pdf", documentRoutes.PdfAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("pdfAtom", "Extract PDF atoms", "Extract atoms from base64-encoded PDF data.", "Set ExtractAtomsFromImages to run OCR over images discovered while processing PDF pages."));
-            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/png", routes.InstrumentRoute("/atom/png", imageRoutes.PngAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("pngAtom", "Extract PNG atoms", "Extract atoms from base64-encoded PNG image data using OCR-backed image analysis.", "Use LineThreshold, ParagraphThreshold, HorizontalLineLength, VerticalLineLength, TableMinArea, ColumnAlignmentTolerance, and ProximityThreshold for image segmentation."));
-            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/powerpoint", routes.InstrumentRoute("/atom/powerpoint", documentRoutes.PowerPointAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("powerPointAtom", "Extract PowerPoint atoms", "Extract atoms from base64-encoded PPTX presentation content.", "Use BuildHierarchy for slide structure. Set ExtractAtomsFromImages to run OCR over embedded images."));
+            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/png", routes.InstrumentRoute("/atom/png", imageRoutes.PngAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("pngAtom", "Extract PNG atoms", "Extract atoms from base64-encoded PNG image data using OCR-backed image analysis.", "Use LineThreshold, ParagraphThreshold, HorizontalLineLength, VerticalLineLength, TableMinArea, ColumnAlignmentTolerance, and ProximityThreshold for image segmentation, and TesseractLanguage to select the languages to recognize."));
+            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/powerpoint", routes.InstrumentRoute("/atom/powerpoint", documentRoutes.PowerPointAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("powerPointAtom", "Extract PowerPoint atoms", "Extract atoms from base64-encoded PPTX presentation content.", "Use BuildHierarchy for slide structure and IncludeSpeakerNotes to select whether notes are returned. Set ExtractAtomsFromImages to run OCR over embedded images."));
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/rtf", routes.InstrumentRoute("/atom/rtf", documentRoutes.RtfAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("rtfAtom", "Extract RTF atoms", "Extract atoms from base64-encoded RTF document content.", "Set ExtractAtomsFromImages to run OCR over images discovered while processing the document."));
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/text", routes.InstrumentRoute("/atom/text", textRoutes.TextAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("textAtom", "Extract text atoms", "Extract atoms from base64-encoded plain text data.", "Use Delimiters to split content and Chunking to attach chunk output to returned atoms."));
-            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/word", routes.InstrumentRoute("/atom/word", documentRoutes.WordAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("wordAtom", "Extract Word atoms", "Extract atoms from base64-encoded DOCX document content.", "Use BuildHierarchy for document structure. Set ExtractAtomsFromImages to run OCR over embedded images."));
+            restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/word", routes.InstrumentRoute("/atom/word", documentRoutes.WordAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("wordAtom", "Extract Word atoms", "Extract atoms from base64-encoded DOCX document content.", "Use BuildHierarchy for document structure, and IncludeComments, IncludeFootnotes, and IncludeEndnotes to select content. Set ExtractAtomsFromImages to run OCR over embedded images."));
             restServer.Routes.PreAuthentication.Static.Add(HttpMethod.POST, "/atom/xml", routes.InstrumentRoute("/atom/xml", textRoutes.XmlAtomRoute), routes.ExceptionRoute, openApiMetadata: AtomMetadata("xmlAtom", "Extract XML atoms", "Extract atoms from base64-encoded XML content.", "Use BuildHierarchy, MaxDepth, IncludeAttributes, and PreserveWhitespace for XML traversal."));
         }
 
@@ -120,7 +128,7 @@ namespace DocumentAtom.Server
             OpenApiRouteMetadata metadata = OpenApiRouteMetadata.Create("Extract OCR content", "Atomization")
                 .WithDescription(
                     "Extract OCR text elements, detected tables, and detected lists from base64-encoded image data. " +
-                    "The route uses the server-configured Tesseract data directory and language. " +
+                    "The route uses the server-configured Tesseract data directory, and the server-configured language unless TesseractLanguage is supplied. " +
                     "Image segmentation can be tuned with LineThreshold, ParagraphThreshold, HorizontalLineLength, VerticalLineLength, TableMinArea, ColumnAlignmentTolerance, and ProximityThreshold.")
                 .WithRequestBody(JsonRequestBody("OCR extraction request. Data is required; Settings can include OCR tuning fields.", OpenApiSchemaMetadata.CreateRef("AtomRequest"), AtomRequestExamples()))
                 .WithResponse(200, JsonResponse("OCR extraction result with text elements, tables, and lists.", OpenApiSchemaMetadata.CreateRef("ExtractionResult"), OcrResultExamples()))
@@ -128,6 +136,22 @@ namespace DocumentAtom.Server
                 .WithResponse(500, JsonResponse("Internal server error. Returned when OCR processing fails unexpectedly.", OpenApiSchemaMetadata.CreateRef("ApiErrorResponse"), ErrorExamples()))
                 .WithDefaultResponse(JsonResponse("Unexpected error response.", OpenApiSchemaMetadata.CreateRef("ApiErrorResponse"), ErrorExamples()));
             metadata.OperationId = "ocrAtom";
+            return metadata;
+        }
+
+        private static OpenApiRouteMetadata MetadataMetadata()
+        {
+            OpenApiRouteMetadata metadata = OpenApiRouteMetadata.Create("Read document metadata", "Metadata")
+                .WithDescription(
+                    "Detect the type of a base64-encoded document and read its metadata, such as title, author, and creation and modification times. " +
+                    "Supported types are DOCX, XLSX, PPTX, PDF, RTF, ODT, ODS, ODP, EPUB, EML, and MSG. For other types, only Type is populated. " +
+                    "Settings is ignored.")
+                .WithRequestBody(JsonRequestBody("Metadata request. Data is required.", OpenApiSchemaMetadata.CreateRef("AtomRequest"), null))
+                .WithResponse(200, JsonResponse("Document metadata.", OpenApiSchemaMetadata.CreateRef("DocumentMetadata"), null))
+                .WithResponse(400, JsonResponse("Bad request. Returned when the request body is missing, Data is empty or not valid base64, JSON deserialization fails, or the document is malformed.", OpenApiSchemaMetadata.CreateRef("ApiErrorResponse"), ErrorExamples()))
+                .WithResponse(500, JsonResponse("Internal server error. Returned when processing fails unexpectedly.", OpenApiSchemaMetadata.CreateRef("ApiErrorResponse"), ErrorExamples()))
+                .WithDefaultResponse(JsonResponse("Unexpected error response.", OpenApiSchemaMetadata.CreateRef("ApiErrorResponse"), ErrorExamples()));
+            metadata.OperationId = "documentMetadata";
             return metadata;
         }
 
@@ -183,6 +207,15 @@ namespace DocumentAtom.Server
                     ["MaxDepth"] = IntegerSchema("JSON/XML routes: maximum nesting depth to traverse.", true, 1, null, null),
                     ["IncludeAttributes"] = BooleanSchema("XML route: include XML attributes in extracted atoms.", true, null),
                     ["HeaderRowScoreThreshold"] = IntegerSchema("Excel route: threshold used when detecting likely header rows.", true, 0, null, null),
+                    ["IncludeComments"] = BooleanSchema("Word and OpenDocument routes: include comments. Default is true.", true, null),
+                    ["IncludeFootnotes"] = BooleanSchema("Word and ODT routes: include footnotes. Default is true.", true, null),
+                    ["IncludeEndnotes"] = BooleanSchema("Word and ODT routes: include endnotes. Default is true.", true, null),
+                    ["IncludeSpeakerNotes"] = BooleanSchema("PowerPoint and ODP routes: include speaker notes. Default is true.", true, null),
+                    ["IncludeAttachments"] = BooleanSchema("Email route: extract content from attachments. Default is true.", true, null),
+                    ["MaxAttachmentDepth"] = IntegerSchema("Email route: maximum nesting depth for attachments. Values above the server default are reduced to it.", true, 0, null, 3),
+                    ["MaxAttachmentCount"] = IntegerSchema("Email route: maximum number of attachments to process. Values above the server default are reduced to it.", true, 0, null, 100),
+                    ["MaxAttachmentBytes"] = IntegerSchema("Email route: maximum total size of attachments to process, in bytes. Values above the server default are reduced to it.", true, 0, null, 104857600),
+                    ["TesseractLanguage"] = StringSchema(null, "Image/OCR routes, and document routes when ExtractAtomsFromImages is true: Tesseract languages to recognize. Combine several with a plus sign. Each must be installed on the server.", true, 1, null, "eng+deu"),
                     ["LineThreshold"] = IntegerSchema("Image/OCR routes: pixel distance threshold for grouping OCR text into lines.", true, 0, null, 5),
                     ["ParagraphThreshold"] = IntegerSchema("Image/OCR routes: pixel distance threshold for grouping lines into paragraphs.", true, 0, null, 30),
                     ["HorizontalLineLength"] = IntegerSchema("Image/OCR routes: minimum horizontal line length used during table detection.", true, 1, null, 80),
@@ -248,6 +281,12 @@ namespace DocumentAtom.Server
                     ["OrderedList"] = ArraySchema(OpenApiSchemaMetadata.String(), "Ordered list items.", true),
                     ["Table"] = RefSchema("SerializableDataTable", "Serializable table payload when the atom represents tabular content.", true),
                     ["Binary"] = StringSchema("byte", "Base64-encoded binary payload when retained by the processor.", true, null, null, null),
+                    ["Origin"] = EnumSchema("Part of the document from which the atom was extracted. Omitted when the processor does not distinguish between parts, in which case the atom is body content.", AtomOriginValues(), true, null),
+                    ["Author"] = StringSchema(null, "Author of a comment or sender of an email message. Omitted when not stated.", true, null, null, null),
+                    ["Created"] = StringSchema("date-time", "Time of a comment or email message. Omitted when not stated.", true, null, null, null),
+                    ["ReferenceGUID"] = StringSchema("uuid", "GUID of the atom to which a comment, footnote, or endnote refers. Omitted when not known.", true, null, null, null),
+                    ["ReferenceText"] = StringSchema(null, "Text to which a comment, footnote, or endnote refers. Omitted when not known.", true, null, null, null),
+                    ["SourceName"] = StringSchema(null, "Name of the email attachment from which the atom was extracted. Omitted for other atoms.", true, null, null, null),
                     ["Quarks"] = ArraySchema(OpenApiSchemaMetadata.CreateRef("Atom"), "Structural child atoms produced during hierarchy extraction.", true),
                     ["Chunks"] = ArraySchema(OpenApiSchemaMetadata.CreateRef("Chunk"), "Content chunks generated when request Settings.Chunking.Enable is true.", true)
                 });
@@ -352,6 +391,24 @@ namespace DocumentAtom.Server
                     ["MimeType"] = StringSchema(null, "Detected MIME type.", true, null, null, "application/pdf"),
                     ["Extension"] = StringSchema(null, "Recommended extension without leading dot.", true, null, null, "pdf"),
                     ["Type"] = EnumSchema("Detected DocumentAtom document type.", DocumentTypeValues(), false, "Pdf")
+                });
+
+            schemas["DocumentMetadata"] = ObjectSchema(
+                "Document-level metadata. Properties that the document does not state are null.",
+                new Dictionary<string, OpenApiSchemaMetadata>
+                {
+                    ["Type"] = RefSchema("TypeResult", "Detected type.", false),
+                    ["Title"] = StringSchema(null, "Title, or the subject of an email message.", true, null, null, "Quarterly Results"),
+                    ["Author"] = StringSchema(null, "Author, or the sender of an email message.", true, null, null, "Jane Doe"),
+                    ["LastModifiedBy"] = StringSchema(null, "Person that last modified the document.", true, null, null, null),
+                    ["Subject"] = StringSchema(null, "Subject.", true, null, null, null),
+                    ["Description"] = StringSchema(null, "Description or comments.", true, null, null, null),
+                    ["Keywords"] = StringSchema(null, "Keywords.", true, null, null, null),
+                    ["Language"] = StringSchema(null, "Language.", true, null, null, "en-US"),
+                    ["Application"] = StringSchema(null, "Application that created the document.", true, null, null, null),
+                    ["Created"] = StringSchema("date-time", "Creation time, or the time an email message was sent.", true, null, null, "2026-01-15T09:30:00Z"),
+                    ["Modified"] = StringSchema("date-time", "Modification time.", true, null, null, "2026-01-16T14:00:00Z"),
+                    ["Properties"] = ObjectSchema("All metadata found in the document, by the names that the document format uses. Values are strings.")
                 });
 
             schemas["ApiErrorResponse"] = ObjectSchema(
@@ -704,6 +761,11 @@ namespace DocumentAtom.Server
             return new List<object> { "Text", "List", "Binary", "Table", "Unknown", "Image", "Hyperlink", "Code", "Meta" };
         }
 
+        private static List<object> AtomOriginValues()
+        {
+            return new List<object> { "Body", "Notes", "Comment", "Footnote", "Endnote", "MessageHeader", "Attachment" };
+        }
+
         private static List<object> MarkdownFormattingValues()
         {
             return new List<object> { "Text", "Header", "Code", "UnorderedList", "OrderedList", "Link", "Image", "Url", "Table" };
@@ -711,7 +773,7 @@ namespace DocumentAtom.Server
 
         private static List<object> DocumentTypeValues()
         {
-            return new List<object> { "Unknown", "Bmp", "Csv", "DataTable", "Doc", "Docx", "Epub", "Gif", "Gpx", "Gzip", "Html", "Ico", "Jpeg", "Json", "Keynote", "Markdown", "Mov", "Mp3", "Mp4", "Numbers", "Odp", "Ods", "Odt", "Pages", "Parquet", "Pdf", "Png", "PostScript", "Ppt", "Pptx", "Rar", "Rtf", "SevenZip", "Sqlite", "Svg", "Tar", "Text", "Tiff", "Tsv", "WebP", "Xls", "Xlsx", "Xml" };
+            return new List<object> { "Unknown", "Bmp", "Csv", "DataTable", "Doc", "Docx", "Epub", "Gif", "Gpx", "Gzip", "Html", "Ico", "Jpeg", "Json", "Keynote", "Markdown", "Mov", "Mp3", "Mp4", "Numbers", "Odp", "Ods", "Odt", "Pages", "Parquet", "Pdf", "Png", "PostScript", "Ppt", "Pptx", "Rar", "Rtf", "SevenZip", "Sqlite", "Svg", "Tar", "Text", "Tiff", "Tsv", "WebP", "Xls", "Xlsx", "Xml", "Eml", "Msg" };
         }
 
         private static List<object> ApiErrorValues()

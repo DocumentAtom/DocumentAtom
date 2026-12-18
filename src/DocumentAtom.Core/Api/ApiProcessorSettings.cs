@@ -7,8 +7,8 @@ namespace DocumentAtom.Core.Api
     /// Flat settings class for API requests.
     /// All fields are nullable so callers can override only the settings they care about.
     /// Each route handler maps relevant fields to its processor-specific settings type.
-    /// Security-sensitive fields (TempDirectory, TesseractDataDirectory, TesseractLanguage,
-    /// StreamBufferSize, CommonHeaderRowTerms, HeaderRowPatternWeights, ListMarkers,
+    /// Security-sensitive fields (TempDirectory, TesseractDataDirectory, MaxArchiveBytes,
+    /// MaxArchiveEntries, StreamBufferSize, CommonHeaderRowTerms, HeaderRowPatternWeights, ListMarkers,
     /// ListNumberingPatterns, QuoteCharacters, DebugLogging) are intentionally excluded.
     /// </summary>
     public class ApiProcessorSettings
@@ -153,7 +153,68 @@ namespace DocumentAtom.Core.Api
         [JsonPropertyName("HeaderRowScoreThreshold")]
         public int? HeaderRowScoreThreshold { get; set; } = null;
 
+        // ----- Word -----
+
+        /// <summary>
+        /// Whether to extract comments from Word documents.
+        /// </summary>
+        [JsonPropertyName("IncludeComments")]
+        public bool? IncludeComments { get; set; } = null;
+
+        /// <summary>
+        /// Whether to extract footnotes from Word documents.
+        /// </summary>
+        [JsonPropertyName("IncludeFootnotes")]
+        public bool? IncludeFootnotes { get; set; } = null;
+
+        /// <summary>
+        /// Whether to extract endnotes from Word documents.
+        /// </summary>
+        [JsonPropertyName("IncludeEndnotes")]
+        public bool? IncludeEndnotes { get; set; } = null;
+
+        // ----- PowerPoint / OpenDocument presentation -----
+
+        /// <summary>
+        /// Whether to extract speaker notes from presentations.
+        /// </summary>
+        [JsonPropertyName("IncludeSpeakerNotes")]
+        public bool? IncludeSpeakerNotes { get; set; } = null;
+
+        // ----- Email -----
+
+        /// <summary>
+        /// Whether to process email attachments.
+        /// </summary>
+        [JsonPropertyName("IncludeAttachments")]
+        public bool? IncludeAttachments { get; set; } = null;
+
+        /// <summary>
+        /// Maximum nesting depth for email attachments.  The server does not accept a value higher than its own default.
+        /// </summary>
+        [JsonPropertyName("MaxAttachmentDepth")]
+        public int? MaxAttachmentDepth { get; set; } = null;
+
+        /// <summary>
+        /// Maximum number of email attachments to process.  The server does not accept a value higher than its own default.
+        /// </summary>
+        [JsonPropertyName("MaxAttachmentCount")]
+        public int? MaxAttachmentCount { get; set; } = null;
+
+        /// <summary>
+        /// Maximum total size, in bytes, of the email attachments to process.  The server does not accept a value higher than its own default.
+        /// </summary>
+        [JsonPropertyName("MaxAttachmentBytes")]
+        public long? MaxAttachmentBytes { get; set; } = null;
+
         // ----- Image / OCR -----
+
+        /// <summary>
+        /// Tesseract language or languages, for example "eng" or "eng+deu".
+        /// Each language must be installed in the server's Tesseract data directory.
+        /// </summary>
+        [JsonPropertyName("TesseractLanguage")]
+        public string? TesseractLanguage { get; set; } = null;
 
         /// <summary>
         /// Line threshold for OCR processing.

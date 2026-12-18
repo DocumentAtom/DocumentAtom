@@ -2,6 +2,14 @@
 
 ## Current Version
 
+v3.4.0
+
+- Added `ProcessEmail`, `ProcessEpub`, `ProcessOdt`, `ProcessOds`, and `ProcessOdp`
+- Added `Metadata.Read`
+- Added settings for speaker notes, comments, footnotes, endnotes, attachments, and OCR languages
+
+## Previous Versions
+
 v3.1.1
 
 ### New Features
@@ -12,8 +20,6 @@ v3.1.1
 ### Documentation
 - Updated README examples to use `ApiProcessorSettings? settings` instead of the removed `bool extractOcr` parameter
 - Updated dependency documentation for `DocumentAtom.Core` 3.1.1 and `RestWrapper` 3.3.0
-
-## Previous Versions
 
 v1.0.0
 

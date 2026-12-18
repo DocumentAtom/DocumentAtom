@@ -4,13 +4,13 @@
     using System.Collections.Generic;
     using System.Data;
     using System.IO;
-    using System.IO.Compression;
     using System.Linq;
-    using System.Xml;
     using DocumentAtom.Core;
     using DocumentAtom.Core.Atoms;
     using DocumentAtom.Core.Enums;
     using DocumentAtom.Core.Helpers;
+    using DocumentAtom.Core.Archive;
+    using DocumentAtom.Documents.Helpers;
     using DocumentAtom.Documents.Image;
     using DocumentFormat.OpenXml;
     using DocumentFormat.OpenXml.Packaging;
@@ -55,8 +55,6 @@
         private ImageProcessor _ImageProcessor = null;
         private HeaderRowDetector _HeaderRowDetector = null;
 
-        private const string _MetadataFile = "docProps/core.xml";
-        private const string _MetadataXPath = "/cp:coreProperties";
 
         private bool _Disposed = false;
 
@@ -151,41 +149,7 @@
         {
             if (String.IsNullOrEmpty(filename)) throw new ArgumentNullException(nameof(filename));
 
-            Dictionary<string, string> ret = new Dictionary<string, string>();
-
-            try
-            {
-                using (ZipArchive archive = ZipFile.OpenRead(filename))
-                {
-                    archive.ExtractToDirectory(_ProcessorSettings.TempDirectory);
-                    if (File.Exists(_ProcessorSettings.TempDirectory + _MetadataFile))
-                    {
-                        XmlDocument xmlDoc = new XmlDocument();
-                        xmlDoc.PreserveWhitespace = true;
-                        xmlDoc.Load(_ProcessorSettings.TempDirectory + _MetadataFile);
-
-                        foreach (XmlNode node in xmlDoc.ChildNodes)
-                        {
-                            if (node.NodeType != XmlNodeType.Element) continue;
-
-                            if (node.HasChildNodes)
-                            {
-                                foreach (XmlNode child in node.ChildNodes)
-                                {
-                                    ret.Add(child.LocalName, child.InnerText);
-                                }
-                            }
-                        }
-                    }
-
-                    return ret;
-                }
-            }
-            finally
-            {
-                FileHelper.RecursiveDelete(_ProcessorSettings.TempDirectoryInfo, true);
-                Directory.Delete(_ProcessorSettings.TempDirectory, true);
-            }
+            return OfficeMetadataReader.Read(filename, _ProcessorSettings);
         }
 
         #endregion
@@ -241,6 +205,8 @@
         private IEnumerable<Atom> ProcessFile(string filename)
         {
             if (String.IsNullOrEmpty(filename)) throw new ArgumentNullException(nameof(filename));
+
+            BoundedZipArchive.Validate(filename, _ProcessorSettings);
 
             int position = 0;
 

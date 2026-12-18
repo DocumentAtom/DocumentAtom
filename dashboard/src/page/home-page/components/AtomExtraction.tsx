@@ -15,6 +15,11 @@ import {
   useExtractPdfsMutation,
   useExtractPngsMutation,
   useExtractPptsMutation,
+  useExtractEmailMutation,
+  useExtractEpubMutation,
+  useExtractOdpMutation,
+  useExtractOdsMutation,
+  useExtractOdtMutation,
   useExtractRtfMutation,
   useExtractTxtMutation,
   useExtractWordDocsMutation,
@@ -52,6 +57,16 @@ const FileExtraction = () => {
   const [extractPdf, { isLoading: isPdfLoading }] = useExtractPdfsMutation();
   const [extractPng, { isLoading: isPngLoading }] = useExtractPngsMutation();
   const [extractPpt, { isLoading: isPptLoading }] = useExtractPptsMutation();
+  const [extractEmail, { isLoading: isEmailLoading }] =
+    useExtractEmailMutation();
+  const [extractEpub, { isLoading: isEpubLoading }] =
+    useExtractEpubMutation();
+  const [extractOdp, { isLoading: isOdpLoading }] =
+    useExtractOdpMutation();
+  const [extractOds, { isLoading: isOdsLoading }] =
+    useExtractOdsMutation();
+  const [extractOdt, { isLoading: isOdtLoading }] =
+    useExtractOdtMutation();
   const [extractRtf, { isLoading: isRtfLoading }] = useExtractRtfMutation();
   const [extractTxt, { isLoading: isTxtLoading }] = useExtractTxtMutation();
   const [extractWordDoc, { isLoading: isWordDocLoading }] =
@@ -65,6 +80,11 @@ const FileExtraction = () => {
     isPdfLoading ||
     isPngLoading ||
     isPptLoading ||
+    isEmailLoading ||
+    isEpubLoading ||
+    isOdpLoading ||
+    isOdsLoading ||
+    isOdtLoading ||
     isRtfLoading ||
     isTxtLoading ||
     isWordDocLoading;
@@ -90,6 +110,16 @@ const FileExtraction = () => {
         return extractPng;
       case FileExtractionType.PPT:
         return extractPpt;
+      case FileExtractionType.EMAIL:
+        return extractEmail;
+      case FileExtractionType.EPUB:
+        return extractEpub;
+      case FileExtractionType.ODP:
+        return extractOdp;
+      case FileExtractionType.ODS:
+        return extractOds;
+      case FileExtractionType.ODT:
+        return extractOdt;
       case FileExtractionType.RTF:
         return extractRtf;
       case FileExtractionType.TEXT:

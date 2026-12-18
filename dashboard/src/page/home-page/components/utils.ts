@@ -1,4 +1,9 @@
 export enum FileExtractionType {
+  EMAIL = "email",
+  EPUB = "epub",
+  ODP = "odp",
+  ODS = "ods",
+  ODT = "odt",
   EXCEL = "excel",
   HTML = "html",
   MARKDOWN = "markdown",
@@ -12,6 +17,11 @@ export enum FileExtractionType {
 }
 
 export const FILE_EXTRACTION_OPTIONS = [
+  { value: FileExtractionType.EMAIL, label: "Email" },
+  { value: FileExtractionType.EPUB, label: "EPUB" },
+  { value: FileExtractionType.ODP, label: "ODP" },
+  { value: FileExtractionType.ODS, label: "ODS" },
+  { value: FileExtractionType.ODT, label: "ODT" },
   { value: FileExtractionType.EXCEL, label: "Excel" },
   { value: FileExtractionType.HTML, label: "HTML" },
   { value: FileExtractionType.MARKDOWN, label: "Markdown" },
@@ -25,6 +35,11 @@ export const FILE_EXTRACTION_OPTIONS = [
 ];
 
 export const FILE_TYPE_ACCEPT_MAP: Record<FileExtractionType, string> = {
+  [FileExtractionType.EMAIL]: ".eml,.msg",
+  [FileExtractionType.EPUB]: ".epub",
+  [FileExtractionType.ODP]: ".odp",
+  [FileExtractionType.ODS]: ".ods",
+  [FileExtractionType.ODT]: ".odt",
   [FileExtractionType.EXCEL]: ".xlsx,.xls",
   [FileExtractionType.HTML]: ".html,.htm",
   [FileExtractionType.MARKDOWN]: ".md,.markdown",

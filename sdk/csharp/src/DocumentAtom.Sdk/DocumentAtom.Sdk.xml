@@ -49,6 +49,11 @@
             Type detection methods.
             </summary>
         </member>
+        <member name="P:DocumentAtom.Sdk.DocumentAtomSdk.Metadata">
+            <summary>
+            Document metadata methods.
+            </summary>
+        </member>
         <member name="P:DocumentAtom.Sdk.DocumentAtomSdk.Health">
             <summary>
             Health check methods.
@@ -173,6 +178,21 @@
         <member name="M:DocumentAtom.Sdk.Implementations.AtomMethods.ProcessXml(System.Byte[],DocumentAtom.Core.Api.ApiProcessorSettings,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:DocumentAtom.Sdk.Implementations.AtomMethods.ProcessEmail(System.Byte[],DocumentAtom.Core.Api.ApiProcessorSettings,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:DocumentAtom.Sdk.Implementations.AtomMethods.ProcessEpub(System.Byte[],DocumentAtom.Core.Api.ApiProcessorSettings,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:DocumentAtom.Sdk.Implementations.AtomMethods.ProcessOdp(System.Byte[],DocumentAtom.Core.Api.ApiProcessorSettings,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:DocumentAtom.Sdk.Implementations.AtomMethods.ProcessOds(System.Byte[],DocumentAtom.Core.Api.ApiProcessorSettings,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:DocumentAtom.Sdk.Implementations.AtomMethods.ProcessOdt(System.Byte[],DocumentAtom.Core.Api.ApiProcessorSettings,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="T:DocumentAtom.Sdk.Implementations.HealthMethods">
             <summary>
             Implementation of health check methods.
@@ -188,6 +208,20 @@
             <inheritdoc />
         </member>
         <member name="M:DocumentAtom.Sdk.Implementations.HealthMethods.GetStatus(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:DocumentAtom.Sdk.Implementations.MetadataMethods">
+            <summary>
+            Implementation of document metadata methods.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Sdk.Implementations.MetadataMethods.#ctor(DocumentAtom.Sdk.DocumentAtomSdk)">
+            <summary>
+            Initialize the metadata methods implementation.
+            </summary>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+        </member>
+        <member name="M:DocumentAtom.Sdk.Implementations.MetadataMethods.Read(System.Byte[],System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="T:DocumentAtom.Sdk.Implementations.TypeDetectionMethods">
@@ -326,6 +360,56 @@
             <param name="cancellationToken">Cancellation token.</param>
             <returns>List of extracted atoms.</returns>
         </member>
+        <member name="M:DocumentAtom.Sdk.Interfaces.IAtomMethods.ProcessEmail(System.Byte[],DocumentAtom.Core.Api.ApiProcessorSettings,System.Threading.CancellationToken)">
+            <summary>
+            Process email message (EML or MSG), including its attachments, and extract atoms.
+            </summary>
+            <param name="data">File data as byte array.</param>
+            <param name="settings">Optional processor settings.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+            <returns>List of extracted atoms.</returns>
+            <exception cref="T:System.NotSupportedException">Thrown by implementations that predate this method.</exception>
+        </member>
+        <member name="M:DocumentAtom.Sdk.Interfaces.IAtomMethods.ProcessEpub(System.Byte[],DocumentAtom.Core.Api.ApiProcessorSettings,System.Threading.CancellationToken)">
+            <summary>
+            Process EPUB publication and extract atoms.
+            </summary>
+            <param name="data">File data as byte array.</param>
+            <param name="settings">Optional processor settings.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+            <returns>List of extracted atoms.</returns>
+            <exception cref="T:System.NotSupportedException">Thrown by implementations that predate this method.</exception>
+        </member>
+        <member name="M:DocumentAtom.Sdk.Interfaces.IAtomMethods.ProcessOdp(System.Byte[],DocumentAtom.Core.Api.ApiProcessorSettings,System.Threading.CancellationToken)">
+            <summary>
+            Process OpenDocument presentation and extract atoms.
+            </summary>
+            <param name="data">File data as byte array.</param>
+            <param name="settings">Optional processor settings.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+            <returns>List of extracted atoms.</returns>
+            <exception cref="T:System.NotSupportedException">Thrown by implementations that predate this method.</exception>
+        </member>
+        <member name="M:DocumentAtom.Sdk.Interfaces.IAtomMethods.ProcessOds(System.Byte[],DocumentAtom.Core.Api.ApiProcessorSettings,System.Threading.CancellationToken)">
+            <summary>
+            Process OpenDocument spreadsheet and extract atoms.
+            </summary>
+            <param name="data">File data as byte array.</param>
+            <param name="settings">Optional processor settings.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+            <returns>List of extracted atoms.</returns>
+            <exception cref="T:System.NotSupportedException">Thrown by implementations that predate this method.</exception>
+        </member>
+        <member name="M:DocumentAtom.Sdk.Interfaces.IAtomMethods.ProcessOdt(System.Byte[],DocumentAtom.Core.Api.ApiProcessorSettings,System.Threading.CancellationToken)">
+            <summary>
+            Process OpenDocument text document and extract atoms.
+            </summary>
+            <param name="data">File data as byte array.</param>
+            <param name="settings">Optional processor settings.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+            <returns>List of extracted atoms.</returns>
+            <exception cref="T:System.NotSupportedException">Thrown by implementations that predate this method.</exception>
+        </member>
         <member name="T:DocumentAtom.Sdk.Interfaces.IHealthMethods">
             <summary>
             Interface for health check methods.
@@ -344,6 +428,19 @@
             </summary>
             <param name="cancellationToken">Cancellation token.</param>
             <returns>Server status as string.</returns>
+        </member>
+        <member name="T:DocumentAtom.Sdk.Interfaces.IMetadataMethods">
+            <summary>
+            Interface for document metadata methods.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.Sdk.Interfaces.IMetadataMethods.Read(System.Byte[],System.Threading.CancellationToken)">
+            <summary>
+            Detect the type of a document and read its metadata, such as title, author, and dates.
+            </summary>
+            <param name="data">File data as byte array.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+            <returns>Metadata, or null if the request failed.</returns>
         </member>
         <member name="T:DocumentAtom.Sdk.Interfaces.ITypeDetectionMethods">
             <summary>

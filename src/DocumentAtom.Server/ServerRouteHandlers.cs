@@ -217,6 +217,13 @@ namespace DocumentAtom.Server
                 await ctx.Response.Send(_Context.Serializer.SerializeJson(new ApiErrorResponse(ApiErrorEnum.BadRequest, null, e.Message), true));
                 return;
             }
+            else if (e is InvalidSettingException)
+            {
+                _Context.Logging.Warn(_Context.Header + "invalid setting: " + e.Message);
+                ctx.Response.StatusCode = 400;
+                await ctx.Response.Send(_Context.Serializer.SerializeJson(new ApiErrorResponse(ApiErrorEnum.BadRequest, null, e.Message), true));
+                return;
+            }
             else if (e is UglyToad.PdfPig.Core.PdfDocumentFormatException)
             {
                 _Context.Logging.Warn(_Context.Header + "PDF document format exception: " + Environment.NewLine + e.ToString());

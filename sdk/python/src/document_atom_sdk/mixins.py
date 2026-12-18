@@ -146,6 +146,12 @@ class TypeDetectableAPIResource:
             ".xml": "application/xml",
             ".md": "text/markdown",
             ".rtf": "application/rtf",
+            ".eml": "message/rfc822",
+            ".msg": "application/vnd.ms-outlook",
+            ".epub": "application/epub+zip",
+            ".odt": "application/vnd.oasis.opendocument.text",
+            ".ods": "application/vnd.oasis.opendocument.spreadsheet",
+            ".odp": "application/vnd.oasis.opendocument.presentation",
         }
         content_type = mime_map.get(ext, "application/octet-stream")
 
@@ -182,11 +188,16 @@ class AtomExtractableAPIResource:
     RESOURCE_NAME: str = "atom"
     SUPPORTED_FORMATS = {
         "csv",
+        "email",
+        "epub",
         "excel",
         "html",
         "json",
         "markdown",
         "ocr",
+        "odp",
+        "ods",
+        "odt",
         "pdf",
         "png",
         "powerpoint",
@@ -253,7 +264,7 @@ class AtomExtractableAPIResource:
 
         Args:
             file_input: File path (str), bytes, or file-like object (BinaryIO/BytesIO)
-            format_type: Format type (csv, excel, html, json, markdown, ocr, pdf, png, powerpoint, rtf, text, word, xml)
+            format_type: Format type (csv, email, epub, excel, html, json, markdown, ocr, odp, ods, odt, pdf, png, powerpoint, rtf, text, word, xml)
             settings: Optional processor settings (dict or ApiProcessorSettingsModel)
             filename: Optional filename (required if file_input is bytes or file-like object without a name)
 
@@ -446,3 +457,105 @@ class AtomExtractableAPIResource:
     ) -> Dict[str, Any]:
         """Extract atoms from an XML file."""
         return cls.extract_atoms(file_input, "xml", settings=settings, filename=filename)
+
+    @classmethod
+    def extract_atoms_email(
+        cls,
+        file_input: Union[str, bytes, BinaryIO, io.BytesIO],
+        settings: Optional[Any] = None,
+        filename: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Extract atoms from an email message (EML or MSG), including its attachments."""
+        return cls.extract_atoms(file_input, "email", settings=settings, filename=filename)
+
+    @classmethod
+    def extract_atoms_epub(
+        cls,
+        file_input: Union[str, bytes, BinaryIO, io.BytesIO],
+        settings: Optional[Any] = None,
+        filename: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Extract atoms from an EPUB publication."""
+        return cls.extract_atoms(file_input, "epub", settings=settings, filename=filename)
+
+    @classmethod
+    def extract_atoms_odp(
+        cls,
+        file_input: Union[str, bytes, BinaryIO, io.BytesIO],
+        settings: Optional[Any] = None,
+        filename: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Extract atoms from an OpenDocument presentation."""
+        return cls.extract_atoms(file_input, "odp", settings=settings, filename=filename)
+
+    @classmethod
+    def extract_atoms_ods(
+        cls,
+        file_input: Union[str, bytes, BinaryIO, io.BytesIO],
+        settings: Optional[Any] = None,
+        filename: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Extract atoms from an OpenDocument spreadsheet."""
+        return cls.extract_atoms(file_input, "ods", settings=settings, filename=filename)
+
+    @classmethod
+    def extract_atoms_odt(
+        cls,
+        file_input: Union[str, bytes, BinaryIO, io.BytesIO],
+        settings: Optional[Any] = None,
+        filename: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Extract atoms from an OpenDocument text document."""
+        return cls.extract_atoms(file_input, "odt", settings=settings, filename=filename)
+
+
+class MetadataReadableAPIResource:
+    """
+    Mixin class for document metadata operations.
+    """
+
+    RESOURCE_NAME: str = "metadata"
+
+    @classmethod
+    def read(
+        cls,
+        file_input: Union[str, bytes, BinaryIO, io.BytesIO],
+    ) -> Dict[str, Any]:
+        """
+        Detect the type of a document and read its metadata.
+
+        Args:
+            file_input: File path (str), bytes, or file-like object
+
+        Returns:
+            Dictionary containing the document type and metadata
+
+        Raises:
+            ValidationError: If the input is invalid
+            SdkException: If API request fails
+        """
+        if isinstance(file_input, str):
+            path = Path(file_input)
+            if not path.exists():
+                raise FileNotFoundError(f"File does not exist: {file_input}")
+            if not path.is_file():
+                raise ValidationError(f"Path is not a file: {file_input}")
+            data = path.read_bytes()
+        elif isinstance(file_input, bytes):
+            data = file_input
+        elif hasattr(file_input, "read"):
+            if hasattr(file_input, "seek"):
+                file_input.seek(0)
+            data = file_input.read()
+        else:
+            raise ValidationError(
+                f"file_input must be str (file path), bytes, or file-like object, got {type(file_input)}"
+            )
+
+        body = {"Data": base64.b64encode(data).decode("utf-8")}
+        return get_client().request(
+            "POST",
+            _get_url_base(cls),
+            content=json.dumps(body).encode("utf-8"),
+            headers=JSON_CONTENT_TYPE,
+        )

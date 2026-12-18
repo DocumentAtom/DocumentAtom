@@ -117,6 +117,7 @@ public DocumentAtomSdk(string endpoint)
 
 - `Atom`: Document processing methods
 - `TypeDetection`: Document type detection
+- `Metadata`: Document metadata
 - `Health`: Server health and status
 
 ### Document Processing (Atom Methods)
@@ -126,11 +127,14 @@ Process various document types and extract atoms:
 #### Supported Document Types
 
 - **CSV**: `ProcessCsv(byte[] data, ApiProcessorSettings? settings = null)`
+- **Email**: `ProcessEmail(byte[] data, ApiProcessorSettings? settings = null)`
+- **EPUB**: `ProcessEpub(byte[] data, ApiProcessorSettings? settings = null)`
 - **Excel**: `ProcessExcel(byte[] data, ApiProcessorSettings? settings = null)`
 - **HTML**: `ProcessHtml(byte[] data, ApiProcessorSettings? settings = null)`
 - **JSON**: `ProcessJson(byte[] data, ApiProcessorSettings? settings = null)`
 - **Markdown**: `ProcessMarkdown(byte[] data, ApiProcessorSettings? settings = null)`
 - **OCR**: `ProcessOcr(byte[] data, ApiProcessorSettings? settings = null)`
+- **OpenDocument**: `ProcessOdt`, `ProcessOds`, and `ProcessOdp`, with the same parameters
 - **PDF**: `ProcessPdf(byte[] data, ApiProcessorSettings? settings = null)`
 - **PNG**: `ProcessPng(byte[] data, ApiProcessorSettings? settings = null)`
 - **PowerPoint**: `ProcessPowerPoint(byte[] data, ApiProcessorSettings? settings = null)`
@@ -138,6 +142,13 @@ Process various document types and extract atoms:
 - **Text**: `ProcessText(byte[] data, ApiProcessorSettings? settings = null)`
 - **Word**: `ProcessWord(byte[] data, ApiProcessorSettings? settings = null)`
 - **XML**: `ProcessXml(byte[] data, ApiProcessorSettings? settings = null)`
+
+#### Reading Metadata
+
+```csharp
+DocumentMetadata? metadata = await sdk.Metadata.Read(await File.ReadAllBytesAsync("document.docx"));
+Console.WriteLine(metadata?.Title + " by " + metadata?.Author);
+```
 
 #### Example: Processing Multiple Document Types
 

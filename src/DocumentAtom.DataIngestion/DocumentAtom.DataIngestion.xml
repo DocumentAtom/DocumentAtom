@@ -629,6 +629,36 @@
             Split index for token-split chunks.
             </summary>
         </member>
+        <member name="F:DocumentAtom.DataIngestion.Metadata.AtomMetadataKeys.AtomOrigin">
+            <summary>
+            Part of the document from which the atom was extracted.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.DataIngestion.Metadata.AtomMetadataKeys.AtomAuthor">
+            <summary>
+            Author of the atom, such as the author of a comment.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.DataIngestion.Metadata.AtomMetadataKeys.AtomCreated">
+            <summary>
+            Time at which the atom was created, such as the time of a comment.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.DataIngestion.Metadata.AtomMetadataKeys.AtomReferenceGuid">
+            <summary>
+            GUID of the atom to which the atom refers.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.DataIngestion.Metadata.AtomMetadataKeys.AtomReferenceText">
+            <summary>
+            Text to which the atom refers.
+            </summary>
+        </member>
+        <member name="F:DocumentAtom.DataIngestion.Metadata.AtomMetadataKeys.AtomSourceName">
+            <summary>
+            Name of the attachment from which the atom was extracted.
+            </summary>
+        </member>
         <member name="F:DocumentAtom.DataIngestion.Metadata.AtomMetadataKeys.HierarchyId">
             <summary>
             Hierarchy ID.

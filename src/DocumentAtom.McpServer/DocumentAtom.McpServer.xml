@@ -149,6 +149,21 @@
             Gets a boolean from JSON element, returning default if not present.
             </summary>
         </member>
+        <member name="M:DocumentAtom.McpServer.Classes.DocumentAtomMcpServerHelpers.GetDataRequired(System.Text.Json.JsonElement,System.String)">
+            <summary>
+            Gets the base64-encoded document from the data argument.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Classes.DocumentAtomMcpServerHelpers.GetOcrSettings(System.Text.Json.JsonElement)">
+            <summary>
+            Gets processor settings from the extractOcr and tesseractLanguage arguments, returning null if OCR was not requested.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Classes.DocumentAtomMcpServerHelpers.GetLanguageSettings(System.Text.Json.JsonElement)">
+            <summary>
+            Gets processor settings from the tesseractLanguage argument, returning null if not present.
+            </summary>
+        </member>
         <member name="M:DocumentAtom.McpServer.Classes.DocumentAtomMcpServerHelpers.GetIntOrDefault(System.Text.Json.JsonElement,System.String,System.Int32)">
             <summary>
             Gets an integer from JSON element, returning default if not present.
@@ -454,6 +469,64 @@
             <param name="sdk">DocumentAtom SDK instance.</param>
             <param name="serializer">Serializer instance.</param>
         </member>
+        <member name="T:DocumentAtom.McpServer.Registrations.EmailRegistrations">
+            <summary>
+            Registration methods for email operations.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.EmailRegistrations.RegisterHttpTools(Voltaic.Mcp.McpHttpServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers email tools on HTTP server.
+            </summary>
+            <param name="server">HTTP server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.EmailRegistrations.RegisterTcpMethods(Voltaic.Mcp.McpTcpServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers email methods on TCP server.
+            </summary>
+            <param name="server">TCP server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.EmailRegistrations.RegisterWebSocketMethods(Voltaic.Mcp.McpWebsocketsServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers email methods on WebSocket server.
+            </summary>
+            <param name="server">WebSocket server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
+        <member name="T:DocumentAtom.McpServer.Registrations.EpubRegistrations">
+            <summary>
+            Registration methods for EPUB operations.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.EpubRegistrations.RegisterHttpTools(Voltaic.Mcp.McpHttpServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers EPUB tools on HTTP server.
+            </summary>
+            <param name="server">HTTP server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.EpubRegistrations.RegisterTcpMethods(Voltaic.Mcp.McpTcpServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers EPUB methods on TCP server.
+            </summary>
+            <param name="server">TCP server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.EpubRegistrations.RegisterWebSocketMethods(Voltaic.Mcp.McpWebsocketsServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers EPUB methods on WebSocket server.
+            </summary>
+            <param name="server">WebSocket server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
         <member name="T:DocumentAtom.McpServer.Registrations.ExcelRegistrations">
             <summary>
             Registration methods for Excel operations.
@@ -599,6 +672,35 @@
             <param name="sdk">DocumentAtom SDK instance.</param>
             <param name="serializer">Serializer instance.</param>
         </member>
+        <member name="T:DocumentAtom.McpServer.Registrations.MetadataRegistrations">
+            <summary>
+            Registration methods for metadata operations.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.MetadataRegistrations.RegisterHttpTools(Voltaic.Mcp.McpHttpServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers metadata tools on HTTP server.
+            </summary>
+            <param name="server">HTTP server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.MetadataRegistrations.RegisterTcpMethods(Voltaic.Mcp.McpTcpServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers metadata methods on TCP server.
+            </summary>
+            <param name="server">TCP server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.MetadataRegistrations.RegisterWebSocketMethods(Voltaic.Mcp.McpWebsocketsServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers metadata methods on WebSocket server.
+            </summary>
+            <param name="server">WebSocket server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
         <member name="T:DocumentAtom.McpServer.Registrations.OcrRegistrations">
             <summary>
             Registration methods for OCR operations.
@@ -623,6 +725,35 @@
         <member name="M:DocumentAtom.McpServer.Registrations.OcrRegistrations.RegisterWebSocketMethods(Voltaic.Mcp.McpWebsocketsServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
             <summary>
             Registers OCR methods on WebSocket server.
+            </summary>
+            <param name="server">WebSocket server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
+        <member name="T:DocumentAtom.McpServer.Registrations.OpenDocumentRegistrations">
+            <summary>
+            Registration methods for OpenDocument operations.
+            </summary>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.OpenDocumentRegistrations.RegisterHttpTools(Voltaic.Mcp.McpHttpServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers OpenDocument tools on HTTP server.
+            </summary>
+            <param name="server">HTTP server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.OpenDocumentRegistrations.RegisterTcpMethods(Voltaic.Mcp.McpTcpServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers OpenDocument methods on TCP server.
+            </summary>
+            <param name="server">TCP server instance.</param>
+            <param name="sdk">DocumentAtom SDK instance.</param>
+            <param name="serializer">Serializer instance.</param>
+        </member>
+        <member name="M:DocumentAtom.McpServer.Registrations.OpenDocumentRegistrations.RegisterWebSocketMethods(Voltaic.Mcp.McpWebsocketsServer,DocumentAtom.Sdk.DocumentAtomSdk,SerializationHelper.Serializer)">
+            <summary>
+            Registers OpenDocument methods on WebSocket server.
             </summary>
             <param name="server">WebSocket server instance.</param>
             <param name="sdk">DocumentAtom SDK instance.</param>

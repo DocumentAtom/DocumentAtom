@@ -1,4 +1,6 @@
+import base64
 import io
+import json
 from unittest.mock import Mock
 
 import pytest
@@ -12,6 +14,7 @@ from document_atom_sdk.models.processor_settings import (
 )
 from document_atom_sdk.resources.atom_extraction import AtomExtraction
 from document_atom_sdk.resources.connectivity import Connectivity
+from document_atom_sdk.resources.metadata import Metadata
 from document_atom_sdk.resources.type_detection import TypeDetection
 
 
@@ -242,6 +245,11 @@ class TestAtomExtraction:
         "format_type",
         [
             "csv",
+            "email",
+            "epub",
+            "odp",
+            "ods",
+            "odt",
             "excel",
             "html",
             "json",
@@ -268,6 +276,11 @@ class TestAtomExtraction:
         "format_type",
         [
             "csv",
+            "email",
+            "epub",
+            "odp",
+            "ods",
+            "odt",
             "excel",
             "html",
             "json",
@@ -319,6 +332,11 @@ class TestAtomExtraction:
         """Test all convenience methods for atom extraction."""
         methods = [
             "extract_atoms_csv",
+            "extract_atoms_email",
+            "extract_atoms_epub",
+            "extract_atoms_odp",
+            "extract_atoms_ods",
+            "extract_atoms_odt",
             "extract_atoms_excel",
             "extract_atoms_html",
             "extract_atoms_json",
@@ -339,6 +357,11 @@ class TestAtomExtraction:
         """Test all convenience methods with chunking settings."""
         methods = [
             "extract_atoms_csv",
+            "extract_atoms_email",
+            "extract_atoms_epub",
+            "extract_atoms_odp",
+            "extract_atoms_ods",
+            "extract_atoms_odt",
             "extract_atoms_excel",
             "extract_atoms_html",
             "extract_atoms_json",
@@ -419,3 +442,66 @@ class TestAtomExtraction:
         assert data["Chunking"]["Enable"] is True
         assert data["Chunking"]["Strategy"] == "SentenceBased"
         assert data["Chunking"]["FixedTokenCount"] == 256
+
+
+class TestMetadata:
+    """Test document metadata."""
+
+    @pytest.fixture
+    def requests(self, monkeypatch):
+        """Capture requests and return a metadata response."""
+        captured = []
+
+        def mock_request(method, url, **kwargs):
+            captured.append((method, url, json.loads(kwargs["content"])))
+            return {
+                "Type": {"MimeType": "message/rfc822", "Extension": "eml", "Type": "Eml"},
+                "Title": "Plans",
+                "Author": "Alice",
+                "Created": "2026-01-02T08:00:00Z",
+                "Modified": None,
+                "Properties": {"Subject": "Plans"},
+            }
+
+        monkeypatch.setattr(get_client(), "request", mock_request)
+        return captured
+
+    @pytest.mark.parametrize("wrap", [bytes, io.BytesIO])
+    def test_read(self, requests, wrap):
+        """Metadata is parsed and the document is sent as base64."""
+        metadata = Metadata.read(wrap(b"content"))
+        method, url, body = requests[0]
+        assert method == "POST"
+        assert url.strip("/").endswith("metadata")
+        assert base64.b64decode(body["Data"]) == b"content"
+        assert metadata.type.type == "Eml"
+        assert metadata.title == "Plans"
+        assert metadata.created.year == 2026
+        assert metadata.modified is None
+        assert metadata.properties == {"Subject": "Plans"}
+
+    def test_read_path(self, requests, temp_file):
+        """Metadata can be read from a path."""
+        assert Metadata.read(temp_file).author == "Alice"
+
+    def test_read_invalid(self):
+        """Invalid inputs are rejected."""
+        with pytest.raises(FileNotFoundError):
+            Metadata.read("/does/not/exist")
+        with pytest.raises(ValidationError):
+            Metadata.read(42)
+
+
+def test_new_fields():
+    """New settings and atom fields use the names of the server."""
+    settings = ApiProcessorSettingsModel(
+        include_speaker_notes=False, max_attachment_count=5, tesseract_language="eng+deu"
+    )
+    assert settings.model_dump(by_alias=True, exclude_none=True) == {
+        "IncludeSpeakerNotes": False,
+        "MaxAttachmentCount": 5,
+        "TesseractLanguage": "eng+deu",
+    }
+    atom = AtomModel.model_validate({"Origin": "Comment", "Author": "Bob", "ReferenceText": "x"})
+    assert (atom.origin, atom.author, atom.reference_text) == ("Comment", "Bob", "x")
+    assert AtomModel().origin is None
